@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cutting Master Pro - Private Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- ==================== FULL LOCK SCREEN ==================== -->
+  <section id="lockScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-7 shadow-2xl text-white">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center mb-4 text-indigo-400 text-xl font-bold">
+        🔒
+      </div>
+      <h1 class="text-xl font-bold tracking-wide">Private Cutting Portal</h1>
+      <p class="text-xs text-slate-400 mt-1 mb-6">Ye portal password protected hai. Access ke liye apna Master Password daalein.</p>
+
+      <div id="lockErr" class="hidden mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
+
+      <form onsubmit="unlockPortal(event)" class="space-y-4">
+        <div>
+          <input id="masterPassInput" type="password" required placeholder="Master Password daalein"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3.5 text-white text-base focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+          <input id="rememberDevice" type="checkbox" class="rounded bg-slate-800 border-slate-700 text-indigo-600" />
+          Is phone par login yaad rakhein
+        </label>
+
+        <button id="unlockBtn" type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl text-base shadow-lg transition">
+          Unlock Portal
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN PROTECTED APP ==================== -->
+  <div id="appContainer" class="hidden">
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow">
+      <div>
+        <h1 class="text-base md:text-lg font-bold tracking-wide">Cloth Cutting & Hisaab</h1>
+        <p class="text-[11px] text-emerald-400">● Protected Session</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="syncPill" class="hidden text-[11px] bg-indigo-500/30 text-indigo-200 px-2.5 py-1 rounded-lg">Syncing...</span>
+        <button onclick="syncAllData()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">
+          Refresh
+        </button>
+        <button onclick="lockAndLogout()" class="bg-rose-600 hover:bg-rose-500 text-xs px-3 py-2 rounded-lg font-semibold">
+          Lock
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 pb-20">
+      <!-- Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button onclick="showTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white">Dashboard</button>
+        <button onclick="showTab('cut')" id="tab-cut" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">+ Cutting Entry</button>
+        <button onclick="showTab('payments')" id="tab-payments" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Paise Liye (Payments)</button>
+        <button onclick="showTab('history')" id="tab-history" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Cutting History</button>
+        <button onclick="showTab('owners')" id="tab-owners" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Factory Owners</button>
+      </div>
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="tab-view space-y-5">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div class="bg-white p-4 rounded-2xl shadow-sm">
+            <p class="text-xs text-slate-500">Total Pieces Kate</p>
+            <p id="dPieces" class="text-2xl font-bold text-slate-900">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm">
+            <p class="text-xs text-slate-500">Total Weight</p>
+            <p id="dWeight" class="text-2xl font-bold text-slate-800">0 kg</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm">
+            <p class="text-xs text-slate-500">Total Bill (Kamai)</p>
+            <p id="dBill" class="text-2xl font-bold text-indigo-600">₹0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm">
+            <p class="text-xs text-slate-500">Total Paise Liye</p>
+            <p id="dReceived" class="text-2xl font-bold text-emerald-600">₹0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm col-span-2 md:col-span-1">
+            <p class="text-xs text-slate-500">Total Bache (Baki)</p>
+            <p id="dBalance" class="text-2xl font-bold text-rose-600">₹0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
+          <div class="p-4 border-b flex items-center justify-between">
+            <span class="font-bold text-slate-800">Factory Owner-wise Hisaab</span>
+            <span class="text-xs text-slate-400">Kis owner ke kitne paise bache hain</span>
+          </div>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-3">Factory Owner</th>
+                <th class="p-3">Pieces</th>
+                <th class="p-3">Weight</th>
+                <th class="p-3">Overall Avg</th>
+                <th class="p-3">Total Bill</th>
+                <th class="p-3">Paise Liye</th>
+                <th class="p-3">Bache Hue</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ownerSummaryBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ADD CUTTING ENTRY ==================== -->
+      <section id="view-cut" class="tab-view hidden max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl shadow-sm p-6">
+          <h2 class="text-lg font-bold text-slate-900 mb-1">Nayi Cloth Cutting Entry</h2>
+          <p class="text-xs text-slate-500 mb-5">Factory owner chunein, design, color, weight aur pieces daalein — average apne aap niklega.</p>
+
+          <div id="cutMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+          <form onsubmit="saveCuttingEntry(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Factory Owner *</label>
+                <select id="cOwner" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cutting Date *</label>
+                <input id="cDate" type="date" required class="w-full border border-slate-300 rounded-xl p-3 text-base" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Design Name / No. *</label>
+                <input id="cDesign" list="designList" type="text" required placeholder="Jaise: Cargo-102, Denim Pant"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
+                <datalist id="designList"></datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Color *</label>
+                <input id="cColor" list="colorList" type="text" required placeholder="Jaise: Black, Navy, Olive"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
+                <datalist id="colorList">
+                  <option value="Black"><option value="White"><option value="Navy Blue">
+                  <option value="Olive Green"><option value="Grey"><option value="Beige">
+                </datalist>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Weight (kg) *</label>
+                <input id="cWeight" type="number" step="any" min="0" required placeholder="Jaise: 48.5" oninput="calcLiveAverage()"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pieces Kate *</label>
+                <input id="cPieces" type="number" min="1" required placeholder="Jaise: 200" oninput="calcLiveAverage()"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base font-semibold" />
+              </div>
+              <div class="col-span-2 md:col-span-1">
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cutting Rate (₹ / Pc)</label>
+                <input id="cRate" type="number" step="any" min="0" placeholder="Jaise: 8" oninput="calcLiveAverage()"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base font-semibold" />
+              </div>
+            </div>
+
+            <!-- Live Average & Total Preview Box -->
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 grid grid-cols-2 gap-3">
+              <div>
+                <p class="text-[11px] font-semibold text-indigo-700 uppercase">Calculated Average</p>
+                <p id="liveAvgText" class="text-lg font-bold text-indigo-950">0 gm / pc</p>
+                <p id="liveAvgKgText" class="text-xs text-indigo-600">0.000 kg / pc</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] font-semibold text-indigo-700 uppercase">Total Cutting Bill</p>
+                <p id="liveBillText" class="text-xl font-bold text-indigo-950">₹0</p>
+                <p class="text-[11px] text-indigo-600">Pieces × Rate</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Custom Average (Optional, gm/pc)</label>
+                <input id="cCustomAvg" type="number" step="any" min="0" placeholder="Khali chhodein auto ke liye"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Note / Roll Detail (Optional)</label>
+                <input id="cNote" type="text" placeholder="Jaise: 3 Thaan, Master Raju"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
+              </div>
+            </div>
+
+            <button id="cSubmitBtn" type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl text-base shadow">
+              Cutting Entry Save Karein
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PAYMENTS RECEIVED ==================== -->
+      <section id="view-payments" class="tab-view hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl shadow-sm">
+          <h3 class="font-bold mb-3">Factory Owner se Liye Hue Paise Add Karein</h3>
+          <form onsubmit="savePaymentEntry(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+            <select id="pOwner" required class="border rounded-xl p-3 bg-white text-base"></select>
+            <input id="pAmount" type="number" step="any" min="1" required placeholder="Amount (₹)" class="border rounded-xl p-3 text-base" />
+            <input id="pDate" type="date" required class="border rounded-xl p-3 text-base" />
+            <select id="pMode" class="border rounded-xl p-3 bg-white text-base">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI / Online</option>
+              <option value="Bank">Bank Transfer</option>
+            </select>
+            <input id="pNote" type="text" placeholder="Note (Optional)" class="border rounded-xl p-3 text-base" />
+            <button id="pSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl p-3">
+              Save Payment
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
+          <div class="p-4 border-b font-bold">Liye Hue Paiso ka Record</div>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-3">Date</th>
+                <th class="p-3">Factory Owner</th>
+                <th class="p-3">Amount</th>
+                <th class="p-3">Mode</th>
+                <th class="p-3">Note</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CUTTING HISTORY ==================== -->
+      <section id="view-history" class="tab-view hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
+          <div class="p-4 border-b flex flex-wrap items-center justify-between gap-3">
+            <span class="font-bold">Sabhi Cutting Entries</span>
+            <div class="flex flex-wrap gap-2">
+              <select id="filterOwner" onchange="renderCuttings()" class="border rounded-xl p-2 text-sm bg-white">
+                <option value="">Sabhi Factory Owners</option>
+              </select>
+              <input id="searchDesign" type="text" oninput="renderCuttings()" placeholder="Design ya color search..."
+                class="border rounded-xl p-2 text-sm" />
+            </div>
+          </div>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-3">Date</th>
+                <th class="p-3">Owner</th>
+                <th class="p-3">Design & Color</th>
+                <th class="p-3">Weight</th>
+                <th class="p-3">Pieces</th>
+                <th class="p-3">Average</th>
+                <th class="p-3">Rate / Bill</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cuttingsBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: FACTORY OWNERS ==================== -->
+      <section id="view-owners" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-6 rounded-2xl shadow-sm">
+          <h3 class="font-bold mb-1">Naya Factory Owner Add Karein</h3>
+          <p class="text-xs text-slate-500 mb-4">Jis factory me aap cloth cutting karte hain unka naam add karein.</p>
+          <form onsubmit="saveOwner(event)" class="space-y-3">
+            <input id="oName" type="text" required placeholder="Owner ka Naam (jaise: Sharma Ji)" class="w-full border rounded-xl p-3 text-base" />
+            <input id="oFactory" type="text" placeholder="Factory / Firm Name (Optional)" class="w-full border rounded-xl p-3 text-base" />
+            <input id="oPhone" type="tel" placeholder="Phone Number (Optional)" class="w-full border rounded-xl p-3 text-base" />
+            <button id="oSubmitBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl p-3">
+              Add Factory Owner
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm">
+          <h3 class="font-bold mb-3">Registered Factory Owners</h3>
+          <ul id="ownersList" class="space-y-2 text-sm"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwUqwWO7-4zpSHKJih1hTUx5kRo7etJjO9eUJ5xVD_TLoNKnj-c4HDLuIm_WGOw7kt-DA/exec";
+
+    let sessionPassword = localStorage.getItem("cut_master_pass") || sessionStorage.getItem("cut_master_pass") || "";
+    let db = JSON.parse(localStorage.getItem("cut_cached_db") || "null") || { owners: [], cuttings: [], payments: [], summary: [] };
+
+    // Init Dates
+    document.getElementById("cDate").valueAsDate = new Date();
+    document.getElementById("pDate").valueAsDate = new Date();
+
+    // Auto-unlock if saved on device
+    if (sessionPassword) {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+      renderAll();
+      syncAllData();
+    }
+
+    async function apiGet(params) {
+      const url = SCRIPT_URL + "?" + new URLSearchParams(params).toString();
+      const res = await fetch(url);
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function unlockPortal(e) {
+      e.preventDefault();
+      const pass = document.getElementById("masterPassInput").value;
+      const remember = document.getElementById("rememberDevice").checked;
+      const errBox = document.getElementById("lockErr");
+      const btn = document.getElementById("unlockBtn");
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const res = await apiGet({ password: pass });
+        btn.disabled = false;
+        btn.textContent = "Unlock Portal";
+
+        if (res.ok) {
+          sessionPassword = pass;
+          if (remember) localStorage.setItem("cut_master_pass", pass);
+          else sessionStorage.setItem("cut_master_pass", pass);
+
+          db = res;
+          localStorage.setItem("cut_cached_db", JSON.stringify(res));
+          document.getElementById("masterPassInput").value = "";
+          document.getElementById("lockScreen").classList.add("hidden");
+          document.getElementById("appContainer").classList.remove("hidden");
+          renderAll();
+        } else {
+          errBox.textContent = res.error || "Access Denied";
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Unlock Portal";
+        errBox.textContent = "Server se connect nahi ho paya. SCRIPT_URL check karein.";
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function lockAndLogout() {
+      sessionPassword = "";
+      localStorage.removeItem("cut_master_pass");
+      sessionStorage.removeItem("cut_master_pass");
+      localStorage.removeItem("cut_cached_db");
+      db = { owners: [], cuttings: [], payments: [], summary: [] };
+      document.getElementById("appContainer").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+    }
+
+    async function syncAllData() {
+      if (!sessionPassword) return;
+      document.getElementById("syncPill").classList.remove("hidden");
+      const res = await apiGet({ password: sessionPassword });
+      document.getElementById("syncPill").classList.add("hidden");
+
+      if (res.ok) {
+        db = res;
+        localStorage.setItem("cut_cached_db", JSON.stringify(res));
+        renderAll();
+      } else if (res.error && res.error.includes("Password")) {
+        lockAndLogout();
+      }
+    }
+
+    function saveCacheAndRender() {
+      recalcSummary();
+      localStorage.setItem("cut_cached_db", JSON.stringify(db));
+      renderAll();
+    }
+
+    function recalcSummary() {
+      const map = {};
+      (db.owners || []).forEach(o => {
+        map[o.name] = { owner: o.name, factory: o.factory || "", pieces: 0, weight: 0, bill: 0, received: 0, balance: 0 };
+      });
+      (db.cuttings || []).forEach(c => {
+        if (!map[c.owner]) map[c.owner] = { owner: c.owner, factory: "", pieces: 0, weight: 0, bill: 0, received: 0, balance: 0 };
+        map[c.owner].pieces += Number(c.pieces) || 0;
+        map[c.owner].weight += Number(c.weight) || 0;
+        map[c.owner].bill += Number(c.total) || 0;
+      });
+      (db.payments || []).forEach(p => {
+        if (!map[p.owner]) map[p.owner] = { owner: p.owner, factory: "", pieces: 0, weight: 0, bill: 0, received: 0, balance: 0 };
+        map[p.owner].received += Number(p.amount) || 0;
+      });
+      db.summary = Object.values(map).map(s => {
+        s.weight = Math.round(s.weight * 100) / 100;
+        s.avgGrams = s.pieces > 0 ? Math.round(((s.weight * 1000) / s.pieces) * 10) / 10 : 0;
+        s.balance = s.bill - s.received;
+        return s;
+      });
+    }
+
+    function showTab(name) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+      document.getElementById("view-" + name).classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach(t => {
+        t.className = "nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border";
+      });
+      document.getElementById("tab-" + name).className = "nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white";
+    }
+
+    function calcLiveAverage() {
+      const w = Number(document.getElementById("cWeight").value) || 0;
+      const p = Number(document.getElementById("cPieces").value) || 0;
+      const r = Number(document.getElementById("cRate").value) || 0;
+
+      const avgG = (w > 0 && p > 0) ? ((w * 1000) / p) : 0;
+      const avgKg = (w > 0 && p > 0) ? (w / p) : 0;
+      const bill = p * r;
+
+      document.getElementById("liveAvgText").textContent = avgG.toFixed(1) + " gm / pc";
+      document.getElementById("liveAvgKgText").textContent = avgKg.toFixed(3) + " kg / pc";
+      document.getElementById("liveBillText").textContent = "₹" + bill.toLocaleString("en-IN");
+    }
+
+    function renderAll() {
+      let tPieces = 0, tWeight = 0, tBill = 0, tReceived = 0;
+      (db.summary || []).forEach(s => {
+        tPieces += s.pieces;
+        tWeight += s.weight;
+        tBill += s.bill;
+        tReceived += s.received;
+      });
+
+      document.getElementById("dPieces").textContent = tPieces.toLocaleString("en-IN");
+      document.getElementById("dWeight").textContent = (Math.round(tWeight * 100) / 100) + " kg";
+      document.getElementById("dBill").textContent = "₹" + tBill.toLocaleString("en-IN");
+      document.getElementById("dReceived").textContent = "₹" + tReceived.toLocaleString("en-IN");
+      document.getElementById("dBalance").textContent = "₹" + (tBill - tReceived).toLocaleString("en-IN");
+
+      // Summary Table
+      document.getElementById("ownerSummaryBody").innerHTML = (db.summary || []).map(s => `
+        <tr>
+          <td class="p-3">
+            <div class="font-bold text-slate-900">${s.owner}</div>
+            ${s.factory ? `<div class="text-xs text-slate-400">${s.factory}</div>` : ""}
+          </td>
+          <td class="p-3 font-semibold">${s.pieces}</td>
+          <td class="p-3">${s.weight} kg</td>
+          <td class="p-3 text-indigo-700 font-medium">${s.avgGrams} gm/pc</td>
+          <td class="p-3 font-semibold">₹${s.bill.toLocaleString("en-IN")}</td>
+          <td class="p-3 text-emerald-700 font-semibold">₹${s.received.toLocaleString("en-IN")}</td>
+          <td class="p-3 font-bold ${s.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">₹${s.balance.toLocaleString("en-IN")}</td>
+          <td class="p-3">
+            <button onclick="quickReceive('${s.owner}', ${Math.max(0, s.balance)})" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg font-semibold">
+              + Paise
+            </button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="p-5 text-center text-slate-400">Abhi koi record nahi hai. Pehle Factory Owner add karein.</td></tr>`;
+
+      // Owner Dropdowns
+      const ownerOpts = (db.owners || []).map(o => `<option value="${o.name}">${o.name}${o.factory ? " (" + o.factory + ")" : ""}</option>`).join("");
+      const prevCO = document.getElementById("cOwner").value;
+      const prevPO = document.getElementById("pOwner").value;
+      const prevFO = document.getElementById("filterOwner").value;
+
+      document.getElementById("cOwner").innerHTML = `<option value="">-- Factory Owner chunein --</option>` + ownerOpts;
+      document.getElementById("pOwner").innerHTML = `<option value="">-- Factory Owner chunein --</option>` + ownerOpts;
+      document.getElementById("filterOwner").innerHTML = `<option value="">Sabhi Factory Owners</option>` + ownerOpts;
+
+      if (prevCO) document.getElementById("cOwner").value = prevCO;
+      if (prevPO) document.getElementById("pOwner").value = prevPO;
+      if (prevFO) document.getElementById("filterOwner").value = prevFO;
+
+      // Autocomplete Design Datalist
+      const designs = [...new Set((db.cuttings || []).map(c => c.design).filter(Boolean))];
+      document.getElementById("designList").innerHTML = designs.map(d => `<option value="${d}">`).join("");
+
+      // Owners List
+      document.getElementById("ownersList").innerHTML = (db.owners || []).map(o => `
+        <li class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-xl border border-slate-100">
+          <div>
+            <p class="font-bold text-slate-900">${o.name}</p>
+            <p class="text-xs text-slate-500">${o.factory || "No factory name"} ${o.phone ? "• " + o.phone : ""}</p>
+          </div>
+          <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg font-semibold">Active</span>
+        </li>
+      `).join("") || `<li class="text-slate-400">Abhi koi owner add nahi hai.</li>`;
+
+      // Payments Table
+      document.getElementById("paymentsBody").innerHTML = (db.payments || []).map(p => `
+        <tr>
+          <td class="p-3 whitespace-nowrap">${p.date}</td>
+          <td class="p-3 font-semibold">${p.owner}</td>
+          <td class="p-3 font-bold text-emerald-700">₹${Number(p.amount).toLocaleString("en-IN")}</td>
+          <td class="p-3"><span class="text-xs bg-slate-100 px-2 py-1 rounded-md">${p.mode}</span></td>
+          <td class="p-3 text-slate-500">${p.note || "-"}</td>
+          <td class="p-3">
+            <button onclick="removePayment('${p.id}')" class="text-xs text-rose-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Abhi koi payment entry nahi hai</td></tr>`;
+
+      renderCuttings();
+    }
+
+    function renderCuttings() {
+      const fOwner = document.getElementById("filterOwner").value;
+      const q = document.getElementById("searchDesign").value.trim().toLowerCase();
+
+      let list = db.cuttings || [];
+      if (fOwner) list = list.filter(c => c.owner === fOwner);
+      if (q) list = list.filter(c => c.design.toLowerCase().includes(q) || c.color.toLowerCase().includes(q));
+
+      document.getElementById("cuttingsBody").innerHTML = list.map(c => `
+        <tr>
+          <td class="p-3 whitespace-nowrap">${c.date}</td>
+          <td class="p-3 font-semibold">${c.owner}</td>
+          <td class="p-3">
+            <div class="font-bold text-slate-900">${c.design}</div>
+            <div class="text-xs text-slate-500">Color: ${c.color} ${c.note ? "• " + c.note : ""}</div>
+          </td>
+          <td class="p-3 font-medium">${c.weight} kg</td>
+          <td class="p-3 font-bold">${c.pieces} pcs</td>
+          <td class="p-3 text-indigo-700 font-semibold">${c.avgGrams} gm/pc</td>
+          <td class="p-3">
+            <div class="font-bold text-slate-900">₹${Number(c.total).toLocaleString("en-IN")}</div>
+            <div class="text-xs text-slate-400">@ ₹${c.rate}/pc</div>
+          </td>
+          <td class="p-3 space-x-2 whitespace-nowrap">
+            <button onclick="editCuttingRate('${c.id}')" class="text-xs text-indigo-600 font-semibold hover:underline">Edit Rate</button>
+            <button onclick="removeCutting('${c.id}')" class="text-xs text-rose-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Koi cutting entry nahi mili</td></tr>`;
+    }
+
+    function quickReceive(owner, balance) {
+      showTab("payments");
+      document.getElementById("pOwner").value = owner;
+      document.getElementById("pAmount").value = balance > 0 ? balance : "";
+    }
+
+    async function saveOwner(e) {
+      e.preventDefault();
+      const btn = document.getElementById("oSubmitBtn");
+      const name = document.getElementById("oName").value.trim();
+      const factory = document.getElementById("oFactory").value.trim();
+      const phone = document.getElementById("oPhone").value.trim();
+
+      btn.disabled = true; btn.textContent = "Adding...";
+      const res = await apiPost({ action: "addOwner", password: sessionPassword, name, factory, phone });
+      btn.disabled = false; btn.textContent = "Add Factory Owner";
+
+      if (res.ok) {
+        document.getElementById("oName").value = "";
+        document.getElementById("oFactory").value = "";
+        document.getElementById("oPhone").value = "";
+        db.owners.push({ id: res.id, name, factory, phone });
+        saveCacheAndRender();
+      } else alert(res.error);
+    }
+
+    async function saveCuttingEntry(e) {
+      e.preventDefault();
+      const btn = document.getElementById("cSubmitBtn");
+      const msg = document.getElementById("cutMsg");
+      msg.classList.add("hidden");
+
+      const owner = document.getElementById("cOwner").value;
+      const date = document.getElementById("cDate").value;
+      const design = document.getElementById("cDesign").value.trim();
+      const color = document.getElementById("cColor").value.trim();
+      const weight = Number(document.getElementById("cWeight").value) || 0;
+      const pieces = Number(document.getElementById("cPieces").value) || 0;
+      const rate = Number(document.getElementById("cRate").value) || 0;
+      const customAvg = document.getElementById("cCustomAvg").value;
+      const note = document.getElementById("cNote").value.trim();
+
+      btn.disabled = true; btn.textContent = "Saving...";
+      const res = await apiPost({
+        action: "addCutting",
+        password: sessionPassword,
+        owner, date, design, color, weight, pieces, rate,
+        avgGrams: customAvg,
+        note
+      });
+      btn.disabled = false; btn.textContent = "Cutting Entry Save Karein";
+
+      if (res.ok) {
+        db.cuttings.unshift({
+          id: res.id, date, owner, design, color, weight, pieces,
+          avgGrams: res.avgGrams, rate, total: res.total, note
+        });
+        saveCacheAndRender();
+
+        document.getElementById("cWeight").value = "";
+        document.getElementById("cPieces").value = "";
+        document.getElementById("cCustomAvg").value = "";
+        document.getElementById("cNote").value = "";
+        calcLiveAverage();
+
+        msg.textContent = `Saved! ${design} (${color}) - ${pieces} pcs | Avg: ${res.avgGrams} gm/pc`;
+        msg.className = "mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+        msg.classList.remove("hidden");
+      } else {
+        msg.textContent = res.error || "Error aa gaya";
+        msg.className = "mb-4 p-3 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    async function editCuttingRate(id) {
+      const item = db.cuttings.find(c => c.id === id);
+      if (!item) return;
+      const newRateStr = prompt(`${item.design} (${item.pieces} pcs) ka naya Cutting Rate (₹ / piece) daalein:`, item.rate);
+      if (newRateStr === null) return;
+      const newRate = Number(newRateStr);
+      if (isNaN(newRate) || newRate < 0) return alert("Sahi rate daalein.");
+
+      item.rate = newRate;
+      item.total = Math.round(item.pieces * newRate * 100) / 100;
+      saveCacheAndRender();
+
+      const res = await apiPost({
+        action: "updateCutting",
+        password: sessionPassword,
+        id,
+        weight: item.weight,
+        pieces: item.pieces,
+        rate: newRate
+      });
+      if (!res.ok) { alert(res.error); syncAllData(); }
+    }
+
+    async function removeCutting(id) {
+      if (!confirm("Ye cutting entry delete karein?")) return;
+      db.cuttings = db.cuttings.filter(c => c.id !== id);
+      saveCacheAndRender();
+      const res = await apiPost({ action: "deleteCutting", password: sessionPassword, id });
+      if (!res.ok) syncAllData();
+    }
+
+    async function savePaymentEntry(e) {
+      e.preventDefault();
+      const btn = document.getElementById("pSubmitBtn");
+      const owner = document.getElementById("pOwner").value;
+      const amount = Number(document.getElementById("pAmount").value) || 0;
+      const date = document.getElementById("pDate").value;
+      const mode = document.getElementById("pMode").value;
+      const note = document.getElementById("pNote").value.trim();
+
+      btn.disabled = true; btn.textContent = "Saving...";
+      const res = await apiPost({ action: "addPayment", password: sessionPassword, owner, amount, date, mode, note });
+      btn.disabled = false; btn.textContent = "Save Payment";
+
+      if (res.ok) {
+        document.getElementById("pAmount").value = "";
+        document.getElementById("pNote").value = "";
+        db.payments.unshift({ id: res.id, date, owner, amount, mode, note });
+        saveCacheAndRender();
+      } else alert(res.error);
+    }
+
+    async function removePayment(id) {
+      if (!confirm("Ye payment record delete karein?")) return;
+      db.payments = db.payments.filter(p => p.id !== id);
+      saveCacheAndRender();
+      const res = await apiPost({ action: "deletePayment", password: sessionPassword, id });
+      if (!res.ok) syncAllData();
+    }
+  </script>
+</body>
+</html>
