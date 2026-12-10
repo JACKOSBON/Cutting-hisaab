@@ -41,7 +41,7 @@
     <header class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow">
       <div>
         <h1 class="text-base md:text-lg font-bold tracking-wide">Cutting Copy & Hisaab</h1>
-        <p class="text-[11px] text-emerald-400">● AI Scan + Protected</p>
+        <p class="text-[11px] text-emerald-400">● AI + JSON Bulk Ready</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="syncPill" class="hidden text-[11px] bg-indigo-500/30 text-indigo-200 px-2 py-1 rounded-lg">Syncing...</span>
@@ -54,13 +54,14 @@
       <!-- Tabs -->
       <div class="flex flex-wrap gap-2 mb-4">
         <button onclick="showTab('entry')" id="tab-entry" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm">+ Copy Entry</button>
+        <button onclick="showTab('json')" id="tab-json" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">JSON Upload</button>
         <button onclick="showTab('copy')" id="tab-copy" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Copy Record</button>
         <button onclick="showTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Hisaab</button>
         <button onclick="showTab('payments')" id="tab-payments" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Paise Liye</button>
         <button onclick="showTab('lists')" id="tab-lists" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Owner / Size / Color</button>
       </div>
 
-      <!-- ==================== TAB 1: NOTEBOOK ENTRY + AI PHOTO SCAN ==================== -->
+      <!-- ==================== TAB 1: SINGLE NOTEBOOK ENTRY ==================== -->
       <section id="view-entry" class="tab-view">
         <div class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-200">
 
@@ -69,9 +70,9 @@
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h2 class="font-bold text-base">📸 Copy ki Photo se Auto-Fill</h2>
-                <p class="text-xs text-indigo-100 mt-0.5">Copy ki photo kheechein, sari lines apne aap bhar jayengi.</p>
+                <p class="text-xs text-indigo-100 mt-0.5">Ek entry ki photo kheechein, lines apne aap bhar jayengi.</p>
               </div>
-              <label id="scanBtnLabel" class="shrink-0 cursor-pointer bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+              <label class="shrink-0 cursor-pointer bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
                 <span id="scanBtnText">Photo Daalein</span>
                 <input id="copyPhotoInput" type="file" accept="image/*" onchange="handleCopyPhoto(event)" class="hidden" />
               </label>
@@ -82,7 +83,6 @@
           <div id="entryMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-semibold"></div>
 
           <form onsubmit="submitLotEntry(event)" class="space-y-4">
-            <!-- Top Header: Owner & Date -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <div class="flex items-center justify-between mb-1">
@@ -98,7 +98,6 @@
               </div>
             </div>
 
-            <!-- Second Row: Size, Optional Design, Optional Rate -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
                 <div class="flex items-center justify-between mb-1">
@@ -123,7 +122,7 @@
               </div>
             </div>
 
-            <!-- Copy-Style Lines Section -->
+            <!-- Copy-Style Lines -->
             <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60">
               <div class="bg-slate-100 px-3 py-2 grid grid-cols-12 gap-2 text-[11px] font-bold uppercase text-slate-600 border-b">
                 <div class="col-span-4">Weight (kg)</div>
@@ -145,7 +144,6 @@
               </div>
             </div>
 
-            <!-- Notebook Total Footer Box -->
             <div class="bg-indigo-950 text-white rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 items-center">
               <div>
                 <p class="text-[11px] text-indigo-300 uppercase">Total Pieces</p>
@@ -173,7 +171,87 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: COPY RECORD ==================== -->
+      <!-- ==================== TAB 2: JSON BULK UPLOAD ==================== -->
+      <section id="view-json" class="tab-view hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm p-5 md:p-6 border border-slate-200 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">📂 JSON Se Ek Saath Saari Entries Upload Karein</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Video se bana hua JSON file upload karein ya neeche box me seedha paste karke Preview dabayein.</p>
+          </div>
+
+          <div id="jsonStatusMsg" class="hidden p-3.5 rounded-xl text-sm font-semibold"></div>
+
+          <!-- File Picker -->
+          <div class="border-2 border-dashed border-indigo-200 bg-indigo-50/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-slate-800">Option 1: `.json` File Chunein</p>
+              <p class="text-xs text-slate-500">Phone me save ki hui JSON file select karein</p>
+            </div>
+            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow">
+              Choose JSON File
+              <input id="jsonFileInput" type="file" accept=".json,application/json,text/plain" onchange="handleJsonFile(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Direct Paste Box -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold uppercase text-slate-600">Option 2: Ya Yahan Direct JSON Paste Karein</label>
+              <button type="button" onclick="pasteFromClipboard()" class="text-xs text-indigo-600 font-bold hover:underline">📋 Paste from Clipboard</button>
+            </div>
+            <textarea id="jsonTextArea" rows="5" placeholder='[{"date":"2026-12-06","size":"18/20/22/24","rolls":[{"weight":24.42,"color":"Red","pieces":60}]}]'
+              class="w-full border border-slate-300 rounded-xl p-3 font-mono text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <button type="button" onclick="parseJsonPreview()"
+            class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm">
+            JSON Check & Preview Karein
+          </button>
+        </div>
+
+        <!-- JSON PREVIEW & CONFIRMATION CARD -->
+        <div id="jsonPreviewCard" class="hidden bg-white rounded-2xl shadow-sm p-5 md:p-6 border border-emerald-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-900">Preview: <span id="jpCount" class="text-indigo-600">0</span> Entries Ready</h3>
+              <p class="text-xs text-slate-500">Total: <b id="jpPieces">0</b> Pieces • <b id="jpWeight">0.000</b> kg</p>
+            </div>
+            <button type="button" onclick="clearJsonPreview()" class="text-xs text-rose-600 font-semibold hover:underline">Clear</button>
+          </div>
+
+          <!-- Owner & Optional Rate for Bulk Batch -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold uppercase text-slate-600">Factory Owner *</label>
+                <button type="button" onclick="quickAdd('Owners', 'jpOwner')" class="text-xs text-indigo-600 font-bold">+ Naya Owner</button>
+              </div>
+              <select id="jpOwner" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white text-sm font-semibold"></select>
+              <label class="flex items-center gap-1.5 text-xs text-slate-600 mt-1.5 cursor-pointer">
+                <input id="jpOverrideOwner" type="checkbox" checked class="rounded text-indigo-600" />
+                Saari entries me yahi Owner lagayein
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Default Rate ₹/pc (Optional)</label>
+              <input id="jpDefaultRate" type="number" step="any" min="0" placeholder="Jaise: 8 (ya 0 chhodein)"
+                class="w-full border border-slate-300 rounded-xl p-2.5 text-sm font-semibold bg-white" />
+              <p class="text-[11px] text-slate-400 mt-1">Agar JSON me rate nahi hai to ye rate lagega.</p>
+            </div>
+          </div>
+
+          <!-- Preview Items List -->
+          <div id="jpItemsList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+
+          <button id="bulkSaveBtn" type="button" onclick="uploadBulkJsonLots()"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl text-base shadow-md">
+            Sabhi Entries Save Karein
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: COPY RECORD ==================== -->
       <section id="view-copy" class="tab-view hidden space-y-4">
         <div class="bg-white p-3.5 rounded-2xl shadow-sm flex flex-wrap gap-2 items-center justify-between">
           <select id="filterOwner" onchange="renderLots()" class="border rounded-xl p-2.5 text-sm bg-white font-medium">
@@ -187,7 +265,7 @@
         <div id="lotsListContainer" class="space-y-4"></div>
       </section>
 
-      <!-- ==================== TAB 3: HISAAB ==================== -->
+      <!-- ==================== TAB 4: HISAAB ==================== -->
       <section id="view-dashboard" class="tab-view hidden space-y-5">
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-2xl shadow-sm">
@@ -232,7 +310,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: PAISE LIYE ==================== -->
+      <!-- ==================== TAB 5: PAISE LIYE ==================== -->
       <section id="view-payments" class="tab-view hidden space-y-5">
         <div class="bg-white p-5 rounded-2xl shadow-sm">
           <h3 class="font-bold mb-3">Factory Owner se Liye Hue Paise Add Karein</h3>
@@ -268,7 +346,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: LISTS ==================== -->
+      <!-- ==================== TAB 6: LISTS ==================== -->
       <section id="view-lists" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
           <h3 class="font-bold">1. Factory Owners</h3>
@@ -321,6 +399,8 @@
     };
     ["owners", "sizes", "colors", "designs", "lots", "payments", "summary"].forEach(k => { if (!db[k]) db[k] = []; });
 
+    let stagedJsonLots = [];
+
     document.getElementById("cDate").valueAsDate = new Date();
     document.getElementById("pDate").valueAsDate = new Date();
 
@@ -346,6 +426,166 @@
         body: JSON.stringify(payload)
       });
       return await res.json();
+    }
+
+    // ---- JSON BULK UPLOAD LOGIC ----
+    function showJsonStatus(text, ok) {
+      const box = document.getElementById("jsonStatusMsg");
+      box.textContent = text;
+      box.className = "p-3.5 rounded-xl text-sm font-semibold " +
+        (ok ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200");
+      box.classList.remove("hidden");
+    }
+
+    function handleJsonFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById("jsonTextArea").value = ev.target.result || "";
+        e.target.value = "";
+        parseJsonPreview();
+      };
+      reader.readAsText(file);
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("jsonTextArea").value = text;
+        parseJsonPreview();
+      } catch (err) {
+        showJsonStatus("Box par tap karke 'Paste' dabayein.", false);
+      }
+    }
+
+    function parseJsonPreview() {
+      document.getElementById("jsonStatusMsg").classList.add("hidden");
+      let raw = document.getElementById("jsonTextArea").value.trim();
+      if (!raw) {
+        showJsonStatus("Pehle JSON file chunein ya box me JSON paste karein.", false);
+        return;
+      }
+
+      // Strip markdown code fences if user pasted ```json ... ```
+      raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        showJsonStatus("❌ JSON format sahi nahi hai. Poora JSON copy karke paste karein.", false);
+        return;
+      }
+
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.lots) ? parsed.lots : [parsed]);
+      const validLots = [];
+      let totalPcs = 0;
+      let totalWt = 0;
+
+      list.forEach(item => {
+        if (!item || typeof item !== "object") return;
+        const rolls = Array.isArray(item.rolls) ? item.rolls.filter(r => Number(r.pieces) > 0 && r.color) : [];
+        if (rolls.length === 0) return;
+
+        let lotP = 0, lotW = 0;
+        rolls.forEach(r => {
+          lotP += Number(r.pieces) || 0;
+          lotW += Number(r.weight) || 0;
+        });
+
+        totalPcs += lotP;
+        totalWt += lotW;
+
+        validLots.push({
+          date: item.date || new Date().toISOString().slice(0, 10),
+          owner: item.owner || "",
+          size: item.size || "",
+          design: item.design || "",
+          rate: Number(item.rate) || 0,
+          rolls: rolls.map(r => ({
+            weight: Number(r.weight) || 0,
+            color: String(r.color).trim(),
+            pieces: Number(r.pieces) || 0
+          })),
+          _lotPieces: lotP,
+          _lotWeight: lotW
+        });
+      });
+
+      if (validLots.length === 0) {
+        showJsonStatus("❌ Is JSON me koi cutting entry nahi mili.", false);
+        return;
+      }
+
+      stagedJsonLots = validLots;
+      document.getElementById("jpCount").textContent = validLots.length;
+      document.getElementById("jpPieces").textContent = totalPcs.toLocaleString("en-IN");
+      document.getElementById("jpWeight").textContent = totalWt.toFixed(3);
+      document.getElementById("bulkSaveBtn").textContent = `Sabhi ${validLots.length} Entries Save Karein`;
+
+      document.getElementById("jpItemsList").innerHTML = validLots.map((l, i) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+          <div class="flex items-center justify-between font-bold text-slate-900 mb-1">
+            <span>#${i + 1} • ${l.date} • Size: <span class="text-indigo-700">${l.size || "N/A"}</span></span>
+            <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md">${l._lotPieces} Total (${l._lotWeight.toFixed(3)} kg)</span>
+          </div>
+          <div class="text-slate-600 font-mono">
+            ${l.rolls.map(r => `${r.weight.toFixed(3)} ${r.color}=${r.pieces}`).join(" | ")}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("jsonPreviewCard").classList.remove("hidden");
+    }
+
+    function clearJsonPreview() {
+      stagedJsonLots = [];
+      document.getElementById("jsonTextArea").value = "";
+      document.getElementById("jsonPreviewCard").classList.add("hidden");
+    }
+
+    async function uploadBulkJsonLots() {
+      if (stagedJsonLots.length === 0) return;
+      const defaultOwner = document.getElementById("jpOwner").value;
+      const overrideOwner = document.getElementById("jpOverrideOwner").checked;
+      const defaultRate = Number(document.getElementById("jpDefaultRate").value) || 0;
+
+      const missingOwner = stagedJsonLots.some(l => !(overrideOwner ? defaultOwner : (l.owner || defaultOwner)));
+      if (missingOwner) {
+        showJsonStatus("⚠️ Pehle Factory Owner chunein (ya + Naya Owner se add karein).", false);
+        return;
+      }
+
+      const btn = document.getElementById("bulkSaveBtn");
+      btn.disabled = true;
+      btn.textContent = `Saving ${stagedJsonLots.length} entries...`;
+
+      try {
+        const res = await apiPost({
+          action: "bulkAddLots",
+          password: sessionPassword,
+          defaultOwner,
+          overrideOwner,
+          defaultRate,
+          lots: stagedJsonLots
+        });
+
+        btn.disabled = false;
+        btn.textContent = "Sabhi Entries Save Karein";
+
+        if (res.ok) {
+          clearJsonPreview();
+          showJsonStatus(`✅ Shandaar! ${res.count} entries ek saath Google Sheet me save ho gayi!`, true);
+          await syncAllData();
+        } else {
+          showJsonStatus("❌ " + (res.error || "Upload failed"), false);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Sabhi Entries Save Karein";
+        showJsonStatus("❌ Network Error: " + err.message, false);
+      }
     }
 
     // ---- IMAGE COMPRESSION & AI PHOTO SCANNER ----
@@ -385,7 +625,6 @@
       const found = db[key].find(item => item.name.toLowerCase() === clean.toLowerCase());
       if (found) return found.name;
 
-      // Auto-add new Size/Color found in photo
       const tempId = "TMP" + Date.now() + Math.random();
       db[key].push({ id: tempId, name: clean });
       saveCacheAndRender();
@@ -423,24 +662,18 @@
         e.target.value = "";
 
         if (!res.ok || !res.parsed) {
-          statusBox.textContent = "❌ " + (res.error || "Photo read nahi ho payi, dobara clear photo lein.");
+          statusBox.textContent = "❌ " + (res.error || "Photo read nahi ho payi.");
           return;
         }
 
         const p = res.parsed;
-
-        // 1. Date set karein
         if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) {
           document.getElementById("cDate").value = p.date;
         }
-
-        // 2. Size match ya auto-add karein
         if (p.size) {
           const matchedSize = await ensureMasterOption("Sizes", p.size);
           document.getElementById("cSize").value = matchedSize;
         }
-
-        // 3. Rolls lines fill karein
         if (Array.isArray(p.rolls) && p.rolls.length > 0) {
           const container = document.getElementById("rollLinesContainer");
           container.innerHTML = "";
@@ -448,24 +681,18 @@
 
           for (const r of p.rolls) {
             const matchedColor = await ensureMasterOption("Colors", r.color);
-            addRollLine({
-              weight: r.weight || "",
-              color: matchedColor,
-              pieces: r.pieces || ""
-            });
+            addRollLine({ weight: r.weight || "", color: matchedColor, pieces: r.pieces || "" });
             calcPieces += Number(r.pieces) || 0;
           }
           recalcLiveBox();
 
           if (p.writtenTotal && Number(p.writtenTotal) === calcPieces) {
-            statusBox.textContent = `✅ Bilkul Sahi! ${p.rolls.length} lines bhar gayi — Copy Total (${p.writtenTotal}) aur hisaab 100% match hai!`;
-          } else if (p.writtenTotal) {
-            statusBox.textContent = `⚠️ ${p.rolls.length} lines bhari gayi (Total: ${calcPieces}), copy me ${p.writtenTotal} likha hai — ek baar check kar lein.`;
+            statusBox.textContent = `✅ Bilkul Sahi! ${p.rolls.length} lines bhar gayi — Copy Total (${p.writtenTotal}) match hai!`;
           } else {
             statusBox.textContent = `✅ ${p.rolls.length} lines automatic bhar gayi! Owner check karke Save daba dein.`;
           }
         } else {
-          statusBox.textContent = "⚠️ Photo me lines saaf nahi dikhi, thodi roshni me seedhi photo lein.";
+          statusBox.textContent = "⚠️ Photo me lines saaf nahi dikhi, dobara clear photo lein.";
         }
       } catch (err) {
         btnText.textContent = "Photo Daalein";
@@ -645,12 +872,14 @@
 
       const keepSelect = (id, html, placeholder) => {
         const el = document.getElementById(id);
+        if (!el) return;
         const prev = el.value;
         el.innerHTML = `<option value="">${placeholder}</option>` + html;
         if (prev) el.value = prev;
       };
 
       keepSelect("cOwner", ownerOpts, "-- Owner chunein --");
+      keepSelect("jpOwner", ownerOpts, "-- Owner chunein --");
       keepSelect("pOwner", ownerOpts, "-- Owner chunein --");
       keepSelect("filterOwner", ownerOpts, "Sabhi Factory Owners");
       keepSelect("cSize", sizeOpts, "-- Size chunein --");
