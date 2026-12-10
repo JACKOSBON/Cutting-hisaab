@@ -62,8 +62,9 @@
       <div class="flex flex-wrap gap-2 mb-5">
         <button onclick="showTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white">Dashboard</button>
         <button onclick="showTab('cut')" id="tab-cut" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">+ Cutting Entry</button>
-        <button onclick="showTab('payments')" id="tab-payments" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Paise Liye (Payments)</button>
+        <button onclick="showTab('payments')" id="tab-payments" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Paise Liye</button>
         <button onclick="showTab('history')" id="tab-history" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Cutting History</button>
+        <button onclick="showTab('masters')" id="tab-masters" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Designs & Colors</button>
         <button onclick="showTab('owners')" id="tab-owners" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Factory Owners</button>
       </div>
 
@@ -119,7 +120,7 @@
       <section id="view-cut" class="tab-view hidden max-w-2xl mx-auto">
         <div class="bg-white rounded-2xl shadow-sm p-6">
           <h2 class="text-lg font-bold text-slate-900 mb-1">Nayi Cloth Cutting Entry</h2>
-          <p class="text-xs text-slate-500 mb-5">Factory owner chunein, design, color, weight aur pieces daalein — average apne aap niklega.</p>
+          <p class="text-xs text-slate-500 mb-5">Dropdown se Owner, Design aur Color chunein — likhne ki zaroorat nahi.</p>
 
           <div id="cutMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
 
@@ -137,19 +138,19 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Design Name / No. *</label>
-                <input id="cDesign" list="designList" type="text" required placeholder="Jaise: Cargo-102, Denim Pant"
-                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
-                <datalist id="designList"></datalist>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold uppercase text-slate-600">Design Select Karein *</label>
+                  <button type="button" onclick="quickAddDesign()" class="text-xs text-indigo-600 font-bold hover:underline">+ Naya Design</button>
+                </div>
+                <select id="cDesign" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base"></select>
               </div>
+
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Color *</label>
-                <input id="cColor" list="colorList" type="text" required placeholder="Jaise: Black, Navy, Olive"
-                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
-                <datalist id="colorList">
-                  <option value="Black"><option value="White"><option value="Navy Blue">
-                  <option value="Olive Green"><option value="Grey"><option value="Beige">
-                </datalist>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold uppercase text-slate-600">Color Select Karein *</label>
+                  <button type="button" onclick="quickAddColor()" class="text-xs text-indigo-600 font-bold hover:underline">+ Naya Color</button>
+                </div>
+                <select id="cColor" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base"></select>
               </div>
             </div>
 
@@ -193,7 +194,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Note / Roll Detail (Optional)</label>
-                <input id="cNote" type="text" placeholder="Jaise: 3 Thaan, Master Raju"
+                <input id="cNote" type="text" placeholder="Jaise: 3 Thaan"
                   class="w-full border border-slate-300 rounded-xl p-3 text-base" />
               </div>
             </div>
@@ -275,7 +276,42 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: FACTORY OWNERS ==================== -->
+      <!-- ==================== TAB 5: DESIGNS & COLORS MASTER ==================== -->
+      <section id="view-masters" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Designs Box -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-900">Designs Add Karein</h3>
+            <p class="text-xs text-slate-500">Yahan add kiye gaye designs Cutting Entry ke dropdown me dikhenge.</p>
+          </div>
+          <form onsubmit="saveDesign(event)" class="flex gap-2">
+            <input id="newDesignInput" type="text" required placeholder="Jaise: Cargo-101, Straight Fit"
+              class="flex-1 border rounded-xl p-3 text-base" />
+            <button id="addDesignBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 rounded-xl">
+              Add
+            </button>
+          </form>
+          <div id="designsChipList" class="flex flex-wrap gap-2 pt-2"></div>
+        </div>
+
+        <!-- Colors Box -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-900">Colors Add Karein</h3>
+            <p class="text-xs text-slate-500">Yahan add kiye gaye colors Cutting Entry ke dropdown me dikhenge.</p>
+          </div>
+          <form onsubmit="saveColor(event)" class="flex gap-2">
+            <input id="newColorInput" type="text" required placeholder="Jaise: Black, Olive, Navy Blue"
+              class="flex-1 border rounded-xl p-3 text-base" />
+            <button id="addColorBtn" type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 rounded-xl">
+              Add
+            </button>
+          </form>
+          <div id="colorsChipList" class="flex flex-wrap gap-2 pt-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: FACTORY OWNERS ==================== -->
       <section id="view-owners" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white p-6 rounded-2xl shadow-sm">
           <h3 class="font-bold mb-1">Naya Factory Owner Add Karein</h3>
@@ -302,7 +338,9 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwUqwWO7-4zpSHKJih1hTUx5kRo7etJjO9eUJ5xVD_TLoNKnj-c4HDLuIm_WGOw7kt-DA/exec";
 
     let sessionPassword = localStorage.getItem("cut_master_pass") || sessionStorage.getItem("cut_master_pass") || "";
-    let db = JSON.parse(localStorage.getItem("cut_cached_db") || "null") || { owners: [], cuttings: [], payments: [], summary: [] };
+    let db = JSON.parse(localStorage.getItem("cut_cached_db") || "null") || { owners: [], designs: [], colors: [], cuttings: [], payments: [], summary: [] };
+    if (!db.designs) db.designs = [];
+    if (!db.colors) db.colors = [];
 
     // Init Dates
     document.getElementById("cDate").valueAsDate = new Date();
@@ -353,7 +391,10 @@
           else sessionStorage.setItem("cut_master_pass", pass);
 
           db = res;
-          localStorage.setItem("cut_cached_db", JSON.stringify(res));
+          if (!db.designs) db.designs = [];
+          if (!db.colors) db.colors = [];
+          localStorage.setItem("cut_cached_db", JSON.stringify(db));
+
           document.getElementById("masterPassInput").value = "";
           document.getElementById("lockScreen").classList.add("hidden");
           document.getElementById("appContainer").classList.remove("hidden");
@@ -375,7 +416,7 @@
       localStorage.removeItem("cut_master_pass");
       sessionStorage.removeItem("cut_master_pass");
       localStorage.removeItem("cut_cached_db");
-      db = { owners: [], cuttings: [], payments: [], summary: [] };
+      db = { owners: [], designs: [], colors: [], cuttings: [], payments: [], summary: [] };
       document.getElementById("appContainer").classList.add("hidden");
       document.getElementById("lockScreen").classList.remove("hidden");
     }
@@ -388,7 +429,9 @@
 
       if (res.ok) {
         db = res;
-        localStorage.setItem("cut_cached_db", JSON.stringify(res));
+        if (!db.designs) db.designs = [];
+        if (!db.colors) db.colors = [];
+        localStorage.setItem("cut_cached_db", JSON.stringify(db));
         renderAll();
       } else if (res.error && res.error.includes("Password")) {
         lockAndLogout();
@@ -497,9 +540,34 @@
       if (prevPO) document.getElementById("pOwner").value = prevPO;
       if (prevFO) document.getElementById("filterOwner").value = prevFO;
 
-      // Autocomplete Design Datalist
-      const designs = [...new Set((db.cuttings || []).map(c => c.design).filter(Boolean))];
-      document.getElementById("designList").innerHTML = designs.map(d => `<option value="${d}">`).join("");
+      // Design Dropdown
+      const prevD = document.getElementById("cDesign").value;
+      const designOpts = (db.designs || []).map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+      document.getElementById("cDesign").innerHTML =
+        `<option value="">${(db.designs || []).length ? "-- Design chunein --" : "Pehle Design add karein"}</option>` + designOpts;
+      if (prevD) document.getElementById("cDesign").value = prevD;
+
+      // Color Dropdown
+      const prevCol = document.getElementById("cColor").value;
+      const colorOpts = (db.colors || []).map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+      document.getElementById("cColor").innerHTML =
+        `<option value="">${(db.colors || []).length ? "-- Color chunein --" : "Pehle Color add karein"}</option>` + colorOpts;
+      if (prevCol) document.getElementById("cColor").value = prevCol;
+
+      // Designs & Colors Chips
+      document.getElementById("designsChipList").innerHTML = (db.designs || []).map(d => `
+        <span class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
+          ${d.name}
+          <button onclick="removeDesign('${d.id}')" class="text-indigo-400 hover:text-rose-600 font-bold text-base leading-none">&times;</button>
+        </span>
+      `).join("") || `<p class="text-xs text-slate-400">Abhi koi design add nahi hai.</p>`;
+
+      document.getElementById("colorsChipList").innerHTML = (db.colors || []).map(c => `
+        <span class="inline-flex items-center gap-2 bg-slate-100 text-slate-800 border border-slate-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
+          ${c.name}
+          <button onclick="removeColor('${c.id}')" class="text-slate-400 hover:text-rose-600 font-bold text-base leading-none">&times;</button>
+        </span>
+      `).join("") || `<p class="text-xs text-slate-400">Abhi koi color add nahi hai.</p>`;
 
       // Owners List
       document.getElementById("ownersList").innerHTML = (db.owners || []).map(o => `
@@ -566,6 +634,84 @@
       document.getElementById("pAmount").value = balance > 0 ? balance : "";
     }
 
+    // ---- DESIGNS & COLORS ACTIONS ----
+    async function saveDesign(e) {
+      e.preventDefault();
+      const btn = document.getElementById("addDesignBtn");
+      const input = document.getElementById("newDesignInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      btn.disabled = true; btn.textContent = "...";
+      const res = await apiPost({ action: "addDesign", password: sessionPassword, name });
+      btn.disabled = false; btn.textContent = "Add";
+
+      if (res.ok) {
+        input.value = "";
+        db.designs.push({ id: res.id, name });
+        saveCacheAndRender();
+      } else alert(res.error);
+    }
+
+    async function quickAddDesign() {
+      const name = prompt("Naya Design ka naam daalein:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      const res = await apiPost({ action: "addDesign", password: sessionPassword, name: clean });
+      if (res.ok) {
+        db.designs.push({ id: res.id, name: clean });
+        saveCacheAndRender();
+        document.getElementById("cDesign").value = clean;
+      } else alert(res.error);
+    }
+
+    async function removeDesign(id) {
+      if (!confirm("Ye design list se hatayein?")) return;
+      db.designs = db.designs.filter(d => d.id !== id);
+      saveCacheAndRender();
+      const res = await apiPost({ action: "deleteDesign", password: sessionPassword, id });
+      if (!res.ok) syncAllData();
+    }
+
+    async function saveColor(e) {
+      e.preventDefault();
+      const btn = document.getElementById("addColorBtn");
+      const input = document.getElementById("newColorInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      btn.disabled = true; btn.textContent = "...";
+      const res = await apiPost({ action: "addColor", password: sessionPassword, name });
+      btn.disabled = false; btn.textContent = "Add";
+
+      if (res.ok) {
+        input.value = "";
+        db.colors.push({ id: res.id, name });
+        saveCacheAndRender();
+      } else alert(res.error);
+    }
+
+    async function quickAddColor() {
+      const name = prompt("Naya Color ka naam daalein:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      const res = await apiPost({ action: "addColor", password: sessionPassword, name: clean });
+      if (res.ok) {
+        db.colors.push({ id: res.id, name: clean });
+        saveCacheAndRender();
+        document.getElementById("cColor").value = clean;
+      } else alert(res.error);
+    }
+
+    async function removeColor(id) {
+      if (!confirm("Ye color list se hatayein?")) return;
+      db.colors = db.colors.filter(c => c.id !== id);
+      saveCacheAndRender();
+      const res = await apiPost({ action: "deleteColor", password: sessionPassword, id });
+      if (!res.ok) syncAllData();
+    }
+
+    // ---- OWNERS, CUTTINGS & PAYMENTS ----
     async function saveOwner(e) {
       e.preventDefault();
       const btn = document.getElementById("oSubmitBtn");
@@ -594,8 +740,8 @@
 
       const owner = document.getElementById("cOwner").value;
       const date = document.getElementById("cDate").value;
-      const design = document.getElementById("cDesign").value.trim();
-      const color = document.getElementById("cColor").value.trim();
+      const design = document.getElementById("cDesign").value;
+      const color = document.getElementById("cColor").value;
       const weight = Number(document.getElementById("cWeight").value) || 0;
       const pieces = Number(document.getElementById("cPieces").value) || 0;
       const rate = Number(document.getElementById("cRate").value) || 0;
