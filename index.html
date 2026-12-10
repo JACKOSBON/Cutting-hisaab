@@ -41,7 +41,7 @@
     <header class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow">
       <div>
         <h1 class="text-base md:text-lg font-bold tracking-wide">Cutting Copy & Hisaab</h1>
-        <p class="text-[11px] text-emerald-400">● Protected</p>
+        <p class="text-[11px] text-emerald-400">● AI Scan + Protected</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="syncPill" class="hidden text-[11px] bg-indigo-500/30 text-indigo-200 px-2 py-1 rounded-lg">Syncing...</span>
@@ -60,9 +60,25 @@
         <button onclick="showTab('lists')" id="tab-lists" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Owner / Size / Color</button>
       </div>
 
-      <!-- ==================== TAB 1: NOTEBOOK-STYLE ENTRY ==================== -->
+      <!-- ==================== TAB 1: NOTEBOOK ENTRY + AI PHOTO SCAN ==================== -->
       <section id="view-entry" class="tab-view">
         <div class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-200">
+
+          <!-- AI PHOTO SCANNER BANNER -->
+          <div class="mb-5 bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold text-base">📸 Copy ki Photo se Auto-Fill</h2>
+                <p class="text-xs text-indigo-100 mt-0.5">Copy ki photo kheechein, sari lines apne aap bhar jayengi.</p>
+              </div>
+              <label id="scanBtnLabel" class="shrink-0 cursor-pointer bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+                <span id="scanBtnText">Photo Daalein</span>
+                <input id="copyPhotoInput" type="file" accept="image/*" onchange="handleCopyPhoto(event)" class="hidden" />
+              </label>
+            </div>
+            <div id="scanStatusBox" class="hidden mt-3 text-xs bg-black/25 rounded-xl px-3 py-2 font-medium"></div>
+          </div>
+
           <div id="entryMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-semibold"></div>
 
           <form onsubmit="submitLotEntry(event)" class="space-y-4">
@@ -157,7 +173,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: COPY RECORD (NOTEBOOK VIEW) ==================== -->
+      <!-- ==================== TAB 2: COPY RECORD ==================== -->
       <section id="view-copy" class="tab-view hidden space-y-4">
         <div class="bg-white p-3.5 rounded-2xl shadow-sm flex flex-wrap gap-2 items-center justify-between">
           <select id="filterOwner" onchange="renderLots()" class="border rounded-xl p-2.5 text-sm bg-white font-medium">
@@ -171,7 +187,7 @@
         <div id="lotsListContainer" class="space-y-4"></div>
       </section>
 
-      <!-- ==================== TAB 3: HISAAB (DASHBOARD) ==================== -->
+      <!-- ==================== TAB 3: HISAAB ==================== -->
       <section id="view-dashboard" class="tab-view hidden space-y-5">
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-2xl shadow-sm">
@@ -216,7 +232,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: PAISE LIYE (PAYMENTS) ==================== -->
+      <!-- ==================== TAB 4: PAISE LIYE ==================== -->
       <section id="view-payments" class="tab-view hidden space-y-5">
         <div class="bg-white p-5 rounded-2xl shadow-sm">
           <h3 class="font-bold mb-3">Factory Owner se Liye Hue Paise Add Karein</h3>
@@ -252,9 +268,8 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: LISTS (OWNER / SIZE / COLOR / DESIGN) ==================== -->
+      <!-- ==================== TAB 5: LISTS ==================== -->
       <section id="view-lists" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Factory Owners -->
         <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
           <h3 class="font-bold">1. Factory Owners</h3>
           <form onsubmit="addOwnerForm(event)" class="space-y-2">
@@ -267,7 +282,6 @@
           <div id="ownersChipList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
-        <!-- Sizes -->
         <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
           <h3 class="font-bold">2. Sizes (Jaise: 18/20/22/24)</h3>
           <form onsubmit="addSimpleMaster(event, 'Sizes', 'newSizeInput')" class="flex gap-2">
@@ -277,7 +291,6 @@
           <div id="sizesChipList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
-        <!-- Colors -->
         <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
           <h3 class="font-bold">3. Colors (Jaise: Red, Black)</h3>
           <form onsubmit="addSimpleMaster(event, 'Colors', 'newColorInput')" class="flex gap-2">
@@ -287,7 +300,6 @@
           <div id="colorsChipList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
-        <!-- Designs (Optional) -->
         <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
           <h3 class="font-bold">4. Designs (Optional)</h3>
           <form onsubmit="addSimpleMaster(event, 'Designs', 'newDesignInput')" class="flex gap-2">
@@ -312,7 +324,6 @@
     document.getElementById("cDate").valueAsDate = new Date();
     document.getElementById("pDate").valueAsDate = new Date();
 
-    // Start with 1 roll line
     addRollLine();
 
     if (sessionPassword) {
@@ -337,6 +348,133 @@
       return await res.json();
     }
 
+    // ---- IMAGE COMPRESSION & AI PHOTO SCANNER ----
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            resolve(dataUrl.split(",")[1]);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function ensureMasterOption(type, value) {
+      const clean = String(value || "").trim();
+      if (!clean) return "";
+      const key = type.toLowerCase();
+      const found = db[key].find(item => item.name.toLowerCase() === clean.toLowerCase());
+      if (found) return found.name;
+
+      // Auto-add new Size/Color found in photo
+      const tempId = "TMP" + Date.now() + Math.random();
+      db[key].push({ id: tempId, name: clean });
+      saveCacheAndRender();
+
+      apiPost({ action: "addMaster", password: sessionPassword, type, name: clean }).then(res => {
+        if (res.ok) {
+          const item = db[key].find(x => x.id === tempId);
+          if (item) item.id = res.id;
+          localStorage.setItem("cut_copy_db", JSON.stringify(db));
+        }
+      });
+      return clean;
+    }
+
+    async function handleCopyPhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const btnText = document.getElementById("scanBtnText");
+      const statusBox = document.getElementById("scanStatusBox");
+      btnText.textContent = "Reading...";
+      statusBox.textContent = "⏳ Photo padhi ja rahi hai, 2-3 second rukein...";
+      statusBox.classList.remove("hidden");
+
+      try {
+        const base64 = await compressImageToBase64(file);
+        const res = await apiPost({
+          action: "scanPhoto",
+          password: sessionPassword,
+          imageBase64: base64,
+          mimeType: "image/jpeg"
+        });
+
+        btnText.textContent = "Photo Daalein";
+        e.target.value = "";
+
+        if (!res.ok || !res.parsed) {
+          statusBox.textContent = "❌ " + (res.error || "Photo read nahi ho payi, dobara clear photo lein.");
+          return;
+        }
+
+        const p = res.parsed;
+
+        // 1. Date set karein
+        if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) {
+          document.getElementById("cDate").value = p.date;
+        }
+
+        // 2. Size match ya auto-add karein
+        if (p.size) {
+          const matchedSize = await ensureMasterOption("Sizes", p.size);
+          document.getElementById("cSize").value = matchedSize;
+        }
+
+        // 3. Rolls lines fill karein
+        if (Array.isArray(p.rolls) && p.rolls.length > 0) {
+          const container = document.getElementById("rollLinesContainer");
+          container.innerHTML = "";
+          let calcPieces = 0;
+
+          for (const r of p.rolls) {
+            const matchedColor = await ensureMasterOption("Colors", r.color);
+            addRollLine({
+              weight: r.weight || "",
+              color: matchedColor,
+              pieces: r.pieces || ""
+            });
+            calcPieces += Number(r.pieces) || 0;
+          }
+          recalcLiveBox();
+
+          if (p.writtenTotal && Number(p.writtenTotal) === calcPieces) {
+            statusBox.textContent = `✅ Bilkul Sahi! ${p.rolls.length} lines bhar gayi — Copy Total (${p.writtenTotal}) aur hisaab 100% match hai!`;
+          } else if (p.writtenTotal) {
+            statusBox.textContent = `⚠️ ${p.rolls.length} lines bhari gayi (Total: ${calcPieces}), copy me ${p.writtenTotal} likha hai — ek baar check kar lein.`;
+          } else {
+            statusBox.textContent = `✅ ${p.rolls.length} lines automatic bhar gayi! Owner check karke Save daba dein.`;
+          }
+        } else {
+          statusBox.textContent = "⚠️ Photo me lines saaf nahi dikhi, thodi roshni me seedhi photo lein.";
+        }
+      } catch (err) {
+        btnText.textContent = "Photo Daalein";
+        e.target.value = "";
+        statusBox.textContent = "❌ Error: " + err.message;
+      }
+    }
+
+    // ---- AUTH & SYNC ----
     async function unlockPortal(e) {
       e.preventDefault();
       const pass = document.getElementById("masterPassInput").value;
@@ -438,27 +576,27 @@
       document.getElementById("tab-" + name).className = "nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm";
     }
 
-    // ---- ROLL LINES BUILDER (NOTEBOOK STYLE) ----
+    // ---- ROLL LINES BUILDER ----
     function getColorOptionsHtml(selectedVal = "") {
       const opts = db.colors.map(c => `<option value="${c.name}" ${c.name === selectedVal ? "selected" : ""}>${c.name}</option>`).join("");
       return `<option value="">Color</option>` + opts;
     }
 
-    function addRollLine() {
+    function addRollLine(prefill = null) {
       const container = document.getElementById("rollLinesContainer");
-      // Carry forward previous line's selected color automatically!
       const existingColors = container.querySelectorAll(".roll-color");
       const lastColor = existingColors.length > 0 ? existingColors[existingColors.length - 1].value : (db.colors[0]?.name || "");
+      const chosenColor = prefill && prefill.color ? prefill.color : lastColor;
 
       const row = document.createElement("div");
       row.className = "roll-row grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200";
       row.innerHTML = `
-        <input type="number" step="any" min="0" placeholder="24.420" oninput="recalcLiveBox()"
+        <input type="number" step="any" min="0" placeholder="24.420" value="${prefill && prefill.weight !== '' ? prefill.weight : ''}" oninput="recalcLiveBox()"
           class="roll-weight col-span-4 border border-slate-300 rounded-lg p-2.5 text-base font-semibold" />
         <select class="roll-color col-span-4 border border-slate-300 rounded-lg p-2.5 bg-white text-base font-medium">
-          ${getColorOptionsHtml(lastColor)}
+          ${getColorOptionsHtml(chosenColor)}
         </select>
-        <input type="number" min="1" placeholder="60" oninput="recalcLiveBox()"
+        <input type="number" min="1" placeholder="60" value="${prefill && prefill.pieces !== '' ? prefill.pieces : ''}" oninput="recalcLiveBox()"
           class="roll-pieces col-span-3 border border-slate-300 rounded-lg p-2.5 text-base font-bold text-indigo-700" />
         <button type="button" onclick="removeRollLine(this)" class="col-span-1 text-slate-400 hover:text-rose-600 font-bold text-xl text-center">&times;</button>
       `;
@@ -500,9 +638,7 @@
       document.getElementById("liveBill").textContent = `₹${bill.toLocaleString("en-IN")}`;
     }
 
-    // ---- RENDER ALL ----
     function renderAll() {
-      // Dropdowns
       const ownerOpts = db.owners.map(o => `<option value="${o.name}">${o.name}${o.factory ? " (" + o.factory + ")" : ""}</option>`).join("");
       const sizeOpts = db.sizes.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
       const designOpts = db.designs.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
@@ -522,7 +658,6 @@
       keepSelect("cDesign", designOpts, "-- Optional --");
       refreshAllLineColorDropdowns();
 
-      // Master Chips
       document.getElementById("ownersChipList").innerHTML = db.owners.map(o => `
         <span class="inline-flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl text-sm font-semibold">
           ${o.name}${o.factory ? ` <span class="text-xs text-slate-400">(${o.factory})</span>` : ""}
@@ -551,7 +686,6 @@
         </span>
       `).join("") || `<p class="text-xs text-slate-400">Optional hai.</p>`;
 
-      // Dashboard Totals
       let tPieces = 0, tWeight = 0, tBill = 0, tReceived = 0;
       db.summary.forEach(s => {
         tPieces += s.pieces; tWeight += s.weight; tBill += s.bill; tReceived += s.received;
@@ -577,7 +711,6 @@
         </tr>
       `).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Abhi koi hisaab nahi hai</td></tr>`;
 
-      // Payments
       document.getElementById("paymentsBody").innerHTML = db.payments.map(p => `
         <tr>
           <td class="p-3 whitespace-nowrap">${p.date}</td>
@@ -601,7 +734,6 @@
 
       document.getElementById("lotsListContainer").innerHTML = list.map(l => `
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <!-- Copy Card Header -->
           <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
             <div class="flex items-center gap-2">
               <span class="font-bold text-amber-400">${l.date}</span>
@@ -614,7 +746,6 @@
             </div>
           </div>
 
-          <!-- Copy Lines -->
           <div class="p-4 divide-y divide-slate-100 text-sm">
             ${(l.rolls && l.rolls.length ? l.rolls : []).map(r => `
               <div class="py-1.5 flex items-center justify-between font-mono">
@@ -624,7 +755,6 @@
             `).join("")}
           </div>
 
-          <!-- Copy Total Footer -->
           <div class="bg-slate-50 px-4 py-3 border-t flex flex-wrap items-center justify-between gap-2 text-sm">
             <div class="flex flex-wrap items-center gap-3">
               <span class="font-extrabold text-base text-slate-900">${l.totalPieces} Total</span>
@@ -650,7 +780,7 @@
 
       const res = await apiPost({ action: "addMaster", password: sessionPassword, type, name: clean });
       if (res.ok) {
-        db[type.toLowerCase()].push({ id: res.id, name: clean, factory: "", phone: "" });
+        if (!res.alreadyExists) db[type.toLowerCase()].push({ id: res.id, name: clean, factory: "", phone: "" });
         saveCacheAndRender();
         if (targetSelectId) document.getElementById(targetSelectId).value = clean;
       } else alert(res.error);
@@ -666,7 +796,7 @@
       if (res.ok) {
         document.getElementById("oName").value = "";
         document.getElementById("oFactory").value = "";
-        db.owners.push({ id: res.id, name, factory, phone: "" });
+        if (!res.alreadyExists) db.owners.push({ id: res.id, name, factory, phone: "" });
         saveCacheAndRender();
       } else alert(res.error);
     }
@@ -680,7 +810,7 @@
       const res = await apiPost({ action: "addMaster", password: sessionPassword, type, name });
       if (res.ok) {
         inp.value = "";
-        db[type.toLowerCase()].push({ id: res.id, name });
+        if (!res.alreadyExists) db[type.toLowerCase()].push({ id: res.id, name });
         saveCacheAndRender();
       } else alert(res.error);
     }
@@ -738,10 +868,10 @@
         });
         saveCacheAndRender();
 
-        // Reset lines to 1 clean row
         document.getElementById("rollLinesContainer").innerHTML = "";
         addRollLine();
         recalcLiveBox();
+        document.getElementById("scanStatusBox").classList.add("hidden");
 
         msg.textContent = `Saved! ${res.totalPieces} Total (${res.totalWeight.toFixed(3)} kg) • Avg: ${res.avgGrams} gm/pc`;
         msg.className = "mb-4 p-3 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
