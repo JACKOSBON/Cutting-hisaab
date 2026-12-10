@@ -3,111 +3,211 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cutting Master Pro - Private Portal</title>
+  <title>Cutting Copy & Hisaab</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- ==================== FULL LOCK SCREEN ==================== -->
+  <!-- ==================== LOCK SCREEN ==================== -->
   <section id="lockScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-7 shadow-2xl text-white">
       <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center mb-4 text-indigo-400 text-xl font-bold">
         🔒
       </div>
-      <h1 class="text-xl font-bold tracking-wide">Private Cutting Portal</h1>
-      <p class="text-xs text-slate-400 mt-1 mb-6">Ye portal password protected hai. Access ke liye apna Master Password daalein.</p>
+      <h1 class="text-xl font-bold tracking-wide">Private Cutting Copy</h1>
+      <p class="text-xs text-slate-400 mt-1 mb-6">Access ke liye apna Master Password daalein.</p>
 
       <div id="lockErr" class="hidden mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
 
       <form onsubmit="unlockPortal(event)" class="space-y-4">
-        <div>
-          <input id="masterPassInput" type="password" required placeholder="Master Password daalein"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3.5 text-white text-base focus:outline-none focus:border-indigo-500" />
-        </div>
+        <input id="masterPassInput" type="password" required placeholder="Master Password daalein"
+          class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3.5 text-white text-base focus:outline-none focus:border-indigo-500" />
 
         <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
-          <input id="rememberDevice" type="checkbox" class="rounded bg-slate-800 border-slate-700 text-indigo-600" />
+          <input id="rememberDevice" type="checkbox" checked class="rounded bg-slate-800 border-slate-700 text-indigo-600" />
           Is phone par login yaad rakhein
         </label>
 
         <button id="unlockBtn" type="submit"
-          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl text-base shadow-lg transition">
-          Unlock Portal
+          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl text-base shadow-lg">
+          Unlock Karein
         </button>
       </form>
     </div>
   </section>
 
-  <!-- ==================== MAIN PROTECTED APP ==================== -->
+  <!-- ==================== MAIN APP ==================== -->
   <div id="appContainer" class="hidden">
-    <!-- Top Header -->
     <header class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow">
       <div>
-        <h1 class="text-base md:text-lg font-bold tracking-wide">Cloth Cutting & Hisaab</h1>
-        <p class="text-[11px] text-emerald-400">● Protected Session</p>
+        <h1 class="text-base md:text-lg font-bold tracking-wide">Cutting Copy & Hisaab</h1>
+        <p class="text-[11px] text-emerald-400">● Protected</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="syncPill" class="hidden text-[11px] bg-indigo-500/30 text-indigo-200 px-2.5 py-1 rounded-lg">Syncing...</span>
-        <button onclick="syncAllData()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">
-          Refresh
-        </button>
-        <button onclick="lockAndLogout()" class="bg-rose-600 hover:bg-rose-500 text-xs px-3 py-2 rounded-lg font-semibold">
-          Lock
-        </button>
+        <span id="syncPill" class="hidden text-[11px] bg-indigo-500/30 text-indigo-200 px-2 py-1 rounded-lg">Syncing...</span>
+        <button onclick="syncAllData()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">Refresh</button>
+        <button onclick="lockAndLogout()" class="bg-rose-600 hover:bg-rose-500 text-xs px-3 py-2 rounded-lg font-semibold">Lock</button>
       </div>
     </header>
 
-    <main class="max-w-6xl mx-auto p-4 pb-20">
-      <!-- Navigation Tabs -->
-      <div class="flex flex-wrap gap-2 mb-5">
-        <button onclick="showTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white">Dashboard</button>
-        <button onclick="showTab('cut')" id="tab-cut" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">+ Cutting Entry</button>
+    <main class="max-w-4xl mx-auto p-3 md:p-4 pb-20">
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button onclick="showTab('entry')" id="tab-entry" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm">+ Copy Entry</button>
+        <button onclick="showTab('copy')" id="tab-copy" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Copy Record</button>
+        <button onclick="showTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Hisaab</button>
         <button onclick="showTab('payments')" id="tab-payments" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Paise Liye</button>
-        <button onclick="showTab('history')" id="tab-history" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Cutting History</button>
-        <button onclick="showTab('masters')" id="tab-masters" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Designs & Colors</button>
-        <button onclick="showTab('owners')" id="tab-owners" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Factory Owners</button>
+        <button onclick="showTab('lists')" id="tab-lists" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border">Owner / Size / Color</button>
       </div>
 
-      <!-- ==================== TAB 1: DASHBOARD ==================== -->
-      <section id="view-dashboard" class="tab-view space-y-5">
+      <!-- ==================== TAB 1: NOTEBOOK-STYLE ENTRY ==================== -->
+      <section id="view-entry" class="tab-view">
+        <div class="bg-white rounded-2xl shadow-sm p-4 md:p-6 border border-slate-200">
+          <div id="entryMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-semibold"></div>
+
+          <form onsubmit="submitLotEntry(event)" class="space-y-4">
+            <!-- Top Header: Owner & Date -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold uppercase text-slate-600">Factory Owner *</label>
+                  <button type="button" onclick="quickAdd('Owners', 'cOwner')" class="text-xs text-indigo-600 font-bold">+ Naya Owner</button>
+                </div>
+                <select id="cOwner" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base font-medium"></select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Date *</label>
+                <input id="cDate" type="date" required class="w-full border border-slate-300 rounded-xl p-3 text-base font-medium" />
+              </div>
+            </div>
+
+            <!-- Second Row: Size, Optional Design, Optional Rate -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold uppercase text-slate-600">Size *</label>
+                  <button type="button" onclick="quickAdd('Sizes', 'cSize')" class="text-xs text-indigo-600 font-bold">+ Size</button>
+                </div>
+                <select id="cSize" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base font-semibold"></select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold uppercase text-slate-500">Design (Optional)</label>
+                  <button type="button" onclick="quickAdd('Designs', 'cDesign')" class="text-xs text-indigo-600 font-bold">+ Design</button>
+                </div>
+                <select id="cDesign" class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base"></select>
+              </div>
+
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Rate ₹/pc (Optional)</label>
+                <input id="cRate" type="number" step="any" min="0" placeholder="Jaise: 8" oninput="recalcLiveBox()"
+                  class="w-full border border-slate-300 rounded-xl p-3 text-base font-semibold" />
+              </div>
+            </div>
+
+            <!-- Copy-Style Lines Section -->
+            <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60">
+              <div class="bg-slate-100 px-3 py-2 grid grid-cols-12 gap-2 text-[11px] font-bold uppercase text-slate-600 border-b">
+                <div class="col-span-4">Weight (kg)</div>
+                <div class="col-span-4 flex items-center justify-between">
+                  <span>Color</span>
+                  <button type="button" onclick="quickAdd('Colors', null)" class="text-indigo-600 normal-case">+Color</button>
+                </div>
+                <div class="col-span-3">Pieces</div>
+                <div class="col-span-1 text-center"></div>
+              </div>
+
+              <div id="rollLinesContainer" class="p-2.5 space-y-2"></div>
+
+              <div class="px-3 pb-3 pt-1">
+                <button type="button" onclick="addRollLine()"
+                  class="w-full py-2.5 rounded-xl border-2 border-dashed border-indigo-300 text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition">
+                  + Ek Line Aur Jodein
+                </button>
+              </div>
+            </div>
+
+            <!-- Notebook Total Footer Box -->
+            <div class="bg-indigo-950 text-white rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 items-center">
+              <div>
+                <p class="text-[11px] text-indigo-300 uppercase">Total Pieces</p>
+                <p id="liveTotalPieces" class="text-2xl font-extrabold text-amber-400">0 Total</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-indigo-300 uppercase">Total Weight</p>
+                <p id="liveTotalWeight" class="text-lg font-bold">0.000 kg</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-indigo-300 uppercase">Average</p>
+                <p id="liveAvg" class="text-lg font-bold text-emerald-300">0 gm/pc</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-indigo-300 uppercase">Total Bill</p>
+                <p id="liveBill" class="text-lg font-bold">₹0</p>
+              </div>
+            </div>
+
+            <button id="saveLotBtn" type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl text-base shadow-md">
+              Copy Entry Save Karein
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: COPY RECORD (NOTEBOOK VIEW) ==================== -->
+      <section id="view-copy" class="tab-view hidden space-y-4">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm flex flex-wrap gap-2 items-center justify-between">
+          <select id="filterOwner" onchange="renderLots()" class="border rounded-xl p-2.5 text-sm bg-white font-medium">
+            <option value="">Sabhi Factory Owners</option>
+          </select>
+          <select id="filterSize" onchange="renderLots()" class="border rounded-xl p-2.5 text-sm bg-white font-medium">
+            <option value="">Sabhi Sizes</option>
+          </select>
+        </div>
+
+        <div id="lotsListContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== TAB 3: HISAAB (DASHBOARD) ==================== -->
+      <section id="view-dashboard" class="tab-view hidden space-y-5">
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-2xl shadow-sm">
-            <p class="text-xs text-slate-500">Total Pieces Kate</p>
+            <p class="text-xs text-slate-500">Total Pieces</p>
             <p id="dPieces" class="text-2xl font-bold text-slate-900">0</p>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm">
             <p class="text-xs text-slate-500">Total Weight</p>
-            <p id="dWeight" class="text-2xl font-bold text-slate-800">0 kg</p>
+            <p id="dWeight" class="text-xl font-bold text-slate-800">0 kg</p>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm">
-            <p class="text-xs text-slate-500">Total Bill (Kamai)</p>
+            <p class="text-xs text-slate-500">Total Bill</p>
             <p id="dBill" class="text-2xl font-bold text-indigo-600">₹0</p>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm">
-            <p class="text-xs text-slate-500">Total Paise Liye</p>
+            <p class="text-xs text-slate-500">Paise Liye</p>
             <p id="dReceived" class="text-2xl font-bold text-emerald-600">₹0</p>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm col-span-2 md:col-span-1">
-            <p class="text-xs text-slate-500">Total Bache (Baki)</p>
+            <p class="text-xs text-slate-500">Bache Hue (Baki)</p>
             <p id="dBalance" class="text-2xl font-bold text-rose-600">₹0</p>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
-          <div class="p-4 border-b flex items-center justify-between">
-            <span class="font-bold text-slate-800">Factory Owner-wise Hisaab</span>
-            <span class="text-xs text-slate-400">Kis owner ke kitne paise bache hain</span>
-          </div>
+          <div class="p-4 border-b font-bold text-slate-800">Factory Owner-wise Hisaab</div>
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
               <tr>
-                <th class="p-3">Factory Owner</th>
+                <th class="p-3">Owner</th>
                 <th class="p-3">Pieces</th>
                 <th class="p-3">Weight</th>
-                <th class="p-3">Overall Avg</th>
-                <th class="p-3">Total Bill</th>
-                <th class="p-3">Paise Liye</th>
-                <th class="p-3">Bache Hue</th>
+                <th class="p-3">Avg</th>
+                <th class="p-3">Bill</th>
+                <th class="p-3">Liye</th>
+                <th class="p-3">Bache</th>
                 <th class="p-3">Action</th>
               </tr>
             </thead>
@@ -116,98 +216,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: ADD CUTTING ENTRY ==================== -->
-      <section id="view-cut" class="tab-view hidden max-w-2xl mx-auto">
-        <div class="bg-white rounded-2xl shadow-sm p-6">
-          <h2 class="text-lg font-bold text-slate-900 mb-1">Nayi Cloth Cutting Entry</h2>
-          <p class="text-xs text-slate-500 mb-5">Dropdown se Owner, Design aur Color chunein — likhne ki zaroorat nahi.</p>
-
-          <div id="cutMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
-
-          <form onsubmit="saveCuttingEntry(event)" class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Factory Owner *</label>
-                <select id="cOwner" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cutting Date *</label>
-                <input id="cDate" type="date" required class="w-full border border-slate-300 rounded-xl p-3 text-base" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-bold uppercase text-slate-600">Design Select Karein *</label>
-                  <button type="button" onclick="quickAddDesign()" class="text-xs text-indigo-600 font-bold hover:underline">+ Naya Design</button>
-                </div>
-                <select id="cDesign" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base"></select>
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-bold uppercase text-slate-600">Color Select Karein *</label>
-                  <button type="button" onclick="quickAddColor()" class="text-xs text-indigo-600 font-bold hover:underline">+ Naya Color</button>
-                </div>
-                <select id="cColor" required class="w-full border border-slate-300 rounded-xl p-3 bg-white text-base"></select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Weight (kg) *</label>
-                <input id="cWeight" type="number" step="any" min="0" required placeholder="Jaise: 48.5" oninput="calcLiveAverage()"
-                  class="w-full border border-slate-300 rounded-xl p-3 text-base font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pieces Kate *</label>
-                <input id="cPieces" type="number" min="1" required placeholder="Jaise: 200" oninput="calcLiveAverage()"
-                  class="w-full border border-slate-300 rounded-xl p-3 text-base font-semibold" />
-              </div>
-              <div class="col-span-2 md:col-span-1">
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cutting Rate (₹ / Pc)</label>
-                <input id="cRate" type="number" step="any" min="0" placeholder="Jaise: 8" oninput="calcLiveAverage()"
-                  class="w-full border border-slate-300 rounded-xl p-3 text-base font-semibold" />
-              </div>
-            </div>
-
-            <!-- Live Average & Total Preview Box -->
-            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 grid grid-cols-2 gap-3">
-              <div>
-                <p class="text-[11px] font-semibold text-indigo-700 uppercase">Calculated Average</p>
-                <p id="liveAvgText" class="text-lg font-bold text-indigo-950">0 gm / pc</p>
-                <p id="liveAvgKgText" class="text-xs text-indigo-600">0.000 kg / pc</p>
-              </div>
-              <div class="text-right">
-                <p class="text-[11px] font-semibold text-indigo-700 uppercase">Total Cutting Bill</p>
-                <p id="liveBillText" class="text-xl font-bold text-indigo-950">₹0</p>
-                <p class="text-[11px] text-indigo-600">Pieces × Rate</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Custom Average (Optional, gm/pc)</label>
-                <input id="cCustomAvg" type="number" step="any" min="0" placeholder="Khali chhodein auto ke liye"
-                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Note / Roll Detail (Optional)</label>
-                <input id="cNote" type="text" placeholder="Jaise: 3 Thaan"
-                  class="w-full border border-slate-300 rounded-xl p-3 text-base" />
-              </div>
-            </div>
-
-            <button id="cSubmitBtn" type="submit"
-              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl text-base shadow">
-              Cutting Entry Save Karein
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: PAYMENTS RECEIVED ==================== -->
+      <!-- ==================== TAB 4: PAISE LIYE (PAYMENTS) ==================== -->
       <section id="view-payments" class="tab-view hidden space-y-5">
         <div class="bg-white p-5 rounded-2xl shadow-sm">
           <h3 class="font-bold mb-3">Factory Owner se Liye Hue Paise Add Karein</h3>
@@ -221,9 +230,7 @@
               <option value="Bank">Bank Transfer</option>
             </select>
             <input id="pNote" type="text" placeholder="Note (Optional)" class="border rounded-xl p-3 text-base" />
-            <button id="pSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl p-3">
-              Save Payment
-            </button>
+            <button id="pSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl p-3">Save</button>
           </form>
         </div>
 
@@ -233,7 +240,7 @@
             <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
               <tr>
                 <th class="p-3">Date</th>
-                <th class="p-3">Factory Owner</th>
+                <th class="p-3">Owner</th>
                 <th class="p-3">Amount</th>
                 <th class="p-3">Mode</th>
                 <th class="p-3">Note</th>
@@ -245,90 +252,49 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: CUTTING HISTORY ==================== -->
-      <section id="view-history" class="tab-view hidden space-y-4">
-        <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
-          <div class="p-4 border-b flex flex-wrap items-center justify-between gap-3">
-            <span class="font-bold">Sabhi Cutting Entries</span>
-            <div class="flex flex-wrap gap-2">
-              <select id="filterOwner" onchange="renderCuttings()" class="border rounded-xl p-2 text-sm bg-white">
-                <option value="">Sabhi Factory Owners</option>
-              </select>
-              <input id="searchDesign" type="text" oninput="renderCuttings()" placeholder="Design ya color search..."
-                class="border rounded-xl p-2 text-sm" />
+      <!-- ==================== TAB 5: LISTS (OWNER / SIZE / COLOR / DESIGN) ==================== -->
+      <section id="view-lists" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Factory Owners -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
+          <h3 class="font-bold">1. Factory Owners</h3>
+          <form onsubmit="addOwnerForm(event)" class="space-y-2">
+            <input id="oName" type="text" required placeholder="Owner Name (jaise: Sharma Ji)" class="w-full border rounded-xl p-2.5 text-base" />
+            <div class="flex gap-2">
+              <input id="oFactory" type="text" placeholder="Factory Name (Optional)" class="flex-1 border rounded-xl p-2.5 text-sm" />
+              <button type="submit" class="bg-slate-900 text-white font-bold px-4 rounded-xl text-sm">Add</button>
             </div>
-          </div>
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-              <tr>
-                <th class="p-3">Date</th>
-                <th class="p-3">Owner</th>
-                <th class="p-3">Design & Color</th>
-                <th class="p-3">Weight</th>
-                <th class="p-3">Pieces</th>
-                <th class="p-3">Average</th>
-                <th class="p-3">Rate / Bill</th>
-                <th class="p-3">Action</th>
-              </tr>
-            </thead>
-            <tbody id="cuttingsBody" class="divide-y"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 5: DESIGNS & COLORS MASTER ==================== -->
-      <section id="view-masters" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Designs Box -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
-          <div>
-            <h3 class="font-bold text-slate-900">Designs Add Karein</h3>
-            <p class="text-xs text-slate-500">Yahan add kiye gaye designs Cutting Entry ke dropdown me dikhenge.</p>
-          </div>
-          <form onsubmit="saveDesign(event)" class="flex gap-2">
-            <input id="newDesignInput" type="text" required placeholder="Jaise: Cargo-101, Straight Fit"
-              class="flex-1 border rounded-xl p-3 text-base" />
-            <button id="addDesignBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 rounded-xl">
-              Add
-            </button>
           </form>
-          <div id="designsChipList" class="flex flex-wrap gap-2 pt-2"></div>
+          <div id="ownersChipList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
-        <!-- Colors Box -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
-          <div>
-            <h3 class="font-bold text-slate-900">Colors Add Karein</h3>
-            <p class="text-xs text-slate-500">Yahan add kiye gaye colors Cutting Entry ke dropdown me dikhenge.</p>
-          </div>
-          <form onsubmit="saveColor(event)" class="flex gap-2">
-            <input id="newColorInput" type="text" required placeholder="Jaise: Black, Olive, Navy Blue"
-              class="flex-1 border rounded-xl p-3 text-base" />
-            <button id="addColorBtn" type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 rounded-xl">
-              Add
-            </button>
+        <!-- Sizes -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
+          <h3 class="font-bold">2. Sizes (Jaise: 18/20/22/24)</h3>
+          <form onsubmit="addSimpleMaster(event, 'Sizes', 'newSizeInput')" class="flex gap-2">
+            <input id="newSizeInput" type="text" required placeholder="Size likhein (e.g. 18/20/22/24)" class="flex-1 border rounded-xl p-2.5 text-base" />
+            <button type="submit" class="bg-indigo-600 text-white font-bold px-4 rounded-xl">Add</button>
           </form>
-          <div id="colorsChipList" class="flex flex-wrap gap-2 pt-2"></div>
+          <div id="sizesChipList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
-      </section>
 
-      <!-- ==================== TAB 6: FACTORY OWNERS ==================== -->
-      <section id="view-owners" class="tab-view hidden grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="bg-white p-6 rounded-2xl shadow-sm">
-          <h3 class="font-bold mb-1">Naya Factory Owner Add Karein</h3>
-          <p class="text-xs text-slate-500 mb-4">Jis factory me aap cloth cutting karte hain unka naam add karein.</p>
-          <form onsubmit="saveOwner(event)" class="space-y-3">
-            <input id="oName" type="text" required placeholder="Owner ka Naam (jaise: Sharma Ji)" class="w-full border rounded-xl p-3 text-base" />
-            <input id="oFactory" type="text" placeholder="Factory / Firm Name (Optional)" class="w-full border rounded-xl p-3 text-base" />
-            <input id="oPhone" type="tel" placeholder="Phone Number (Optional)" class="w-full border rounded-xl p-3 text-base" />
-            <button id="oSubmitBtn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl p-3">
-              Add Factory Owner
-            </button>
+        <!-- Colors -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
+          <h3 class="font-bold">3. Colors (Jaise: Red, Black)</h3>
+          <form onsubmit="addSimpleMaster(event, 'Colors', 'newColorInput')" class="flex gap-2">
+            <input id="newColorInput" type="text" required placeholder="Color likhein (e.g. Red)" class="flex-1 border rounded-xl p-2.5 text-base" />
+            <button type="submit" class="bg-indigo-600 text-white font-bold px-4 rounded-xl">Add</button>
           </form>
+          <div id="colorsChipList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl shadow-sm">
-          <h3 class="font-bold mb-3">Registered Factory Owners</h3>
-          <ul id="ownersList" class="space-y-2 text-sm"></ul>
+        <!-- Designs (Optional) -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm space-y-3">
+          <h3 class="font-bold">4. Designs (Optional)</h3>
+          <form onsubmit="addSimpleMaster(event, 'Designs', 'newDesignInput')" class="flex gap-2">
+            <input id="newDesignInput" type="text" required placeholder="Design likhein (Optional)" class="flex-1 border rounded-xl p-2.5 text-base" />
+            <button type="submit" class="bg-slate-800 text-white font-bold px-4 rounded-xl">Add</button>
+          </form>
+          <div id="designsChipList" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
       </section>
     </main>
@@ -338,15 +304,17 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwUqwWO7-4zpSHKJih1hTUx5kRo7etJjO9eUJ5xVD_TLoNKnj-c4HDLuIm_WGOw7kt-DA/exec";
 
     let sessionPassword = localStorage.getItem("cut_master_pass") || sessionStorage.getItem("cut_master_pass") || "";
-    let db = JSON.parse(localStorage.getItem("cut_cached_db") || "null") || { owners: [], designs: [], colors: [], cuttings: [], payments: [], summary: [] };
-    if (!db.designs) db.designs = [];
-    if (!db.colors) db.colors = [];
+    let db = JSON.parse(localStorage.getItem("cut_copy_db") || "null") || {
+      owners: [], sizes: [], colors: [], designs: [], lots: [], payments: [], summary: []
+    };
+    ["owners", "sizes", "colors", "designs", "lots", "payments", "summary"].forEach(k => { if (!db[k]) db[k] = []; });
 
-    // Init Dates
     document.getElementById("cDate").valueAsDate = new Date();
     document.getElementById("pDate").valueAsDate = new Date();
 
-    // Auto-unlock if saved on device
+    // Start with 1 roll line
+    addRollLine();
+
     if (sessionPassword) {
       document.getElementById("lockScreen").classList.add("hidden");
       document.getElementById("appContainer").classList.remove("hidden");
@@ -377,13 +345,11 @@
       const btn = document.getElementById("unlockBtn");
 
       errBox.classList.add("hidden");
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
+      btn.disabled = true; btn.textContent = "Checking...";
 
       try {
         const res = await apiGet({ password: pass });
-        btn.disabled = false;
-        btn.textContent = "Unlock Portal";
+        btn.disabled = false; btn.textContent = "Unlock Karein";
 
         if (res.ok) {
           sessionPassword = pass;
@@ -391,22 +357,20 @@
           else sessionStorage.setItem("cut_master_pass", pass);
 
           db = res;
-          if (!db.designs) db.designs = [];
-          if (!db.colors) db.colors = [];
-          localStorage.setItem("cut_cached_db", JSON.stringify(db));
+          ["owners", "sizes", "colors", "designs", "lots", "payments", "summary"].forEach(k => { if (!db[k]) db[k] = []; });
+          localStorage.setItem("cut_copy_db", JSON.stringify(db));
 
           document.getElementById("masterPassInput").value = "";
           document.getElementById("lockScreen").classList.add("hidden");
           document.getElementById("appContainer").classList.remove("hidden");
           renderAll();
         } else {
-          errBox.textContent = res.error || "Access Denied";
+          errBox.textContent = res.error || "Galat Password";
           errBox.classList.remove("hidden");
         }
       } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "Unlock Portal";
-        errBox.textContent = "Server se connect nahi ho paya. SCRIPT_URL check karein.";
+        btn.disabled = false; btn.textContent = "Unlock Karein";
+        errBox.textContent = "Connection error. SCRIPT_URL check karein.";
         errBox.classList.remove("hidden");
       }
     }
@@ -415,8 +379,7 @@
       sessionPassword = "";
       localStorage.removeItem("cut_master_pass");
       sessionStorage.removeItem("cut_master_pass");
-      localStorage.removeItem("cut_cached_db");
-      db = { owners: [], designs: [], colors: [], cuttings: [], payments: [], summary: [] };
+      localStorage.removeItem("cut_copy_db");
       document.getElementById("appContainer").classList.add("hidden");
       document.getElementById("lockScreen").classList.remove("hidden");
     }
@@ -429,9 +392,8 @@
 
       if (res.ok) {
         db = res;
-        if (!db.designs) db.designs = [];
-        if (!db.colors) db.colors = [];
-        localStorage.setItem("cut_cached_db", JSON.stringify(db));
+        ["owners", "sizes", "colors", "designs", "lots", "payments", "summary"].forEach(k => { if (!db[k]) db[k] = []; });
+        localStorage.setItem("cut_copy_db", JSON.stringify(db));
         renderAll();
       } else if (res.error && res.error.includes("Password")) {
         lockAndLogout();
@@ -440,27 +402,27 @@
 
     function saveCacheAndRender() {
       recalcSummary();
-      localStorage.setItem("cut_cached_db", JSON.stringify(db));
+      localStorage.setItem("cut_copy_db", JSON.stringify(db));
       renderAll();
     }
 
     function recalcSummary() {
       const map = {};
-      (db.owners || []).forEach(o => {
+      db.owners.forEach(o => {
         map[o.name] = { owner: o.name, factory: o.factory || "", pieces: 0, weight: 0, bill: 0, received: 0, balance: 0 };
       });
-      (db.cuttings || []).forEach(c => {
-        if (!map[c.owner]) map[c.owner] = { owner: c.owner, factory: "", pieces: 0, weight: 0, bill: 0, received: 0, balance: 0 };
-        map[c.owner].pieces += Number(c.pieces) || 0;
-        map[c.owner].weight += Number(c.weight) || 0;
-        map[c.owner].bill += Number(c.total) || 0;
+      db.lots.forEach(l => {
+        if (!map[l.owner]) map[l.owner] = { owner: l.owner, factory: "", pieces: 0, weight: 0, bill: 0, received: 0, balance: 0 };
+        map[l.owner].pieces += Number(l.totalPieces) || 0;
+        map[l.owner].weight += Number(l.totalWeight) || 0;
+        map[l.owner].bill += Number(l.total) || 0;
       });
-      (db.payments || []).forEach(p => {
+      db.payments.forEach(p => {
         if (!map[p.owner]) map[p.owner] = { owner: p.owner, factory: "", pieces: 0, weight: 0, bill: 0, received: 0, balance: 0 };
         map[p.owner].received += Number(p.amount) || 0;
       });
       db.summary = Object.values(map).map(s => {
-        s.weight = Math.round(s.weight * 100) / 100;
+        s.weight = Math.round(s.weight * 1000) / 1000;
         s.avgGrams = s.pieces > 0 ? Math.round(((s.weight * 1000) / s.pieces) * 10) / 10 : 0;
         s.balance = s.bill - s.received;
         return s;
@@ -473,343 +435,352 @@
       document.querySelectorAll(".nav-tab").forEach(t => {
         t.className = "nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border";
       });
-      document.getElementById("tab-" + name).className = "nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white";
+      document.getElementById("tab-" + name).className = "nav-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm";
     }
 
-    function calcLiveAverage() {
-      const w = Number(document.getElementById("cWeight").value) || 0;
-      const p = Number(document.getElementById("cPieces").value) || 0;
-      const r = Number(document.getElementById("cRate").value) || 0;
-
-      const avgG = (w > 0 && p > 0) ? ((w * 1000) / p) : 0;
-      const avgKg = (w > 0 && p > 0) ? (w / p) : 0;
-      const bill = p * r;
-
-      document.getElementById("liveAvgText").textContent = avgG.toFixed(1) + " gm / pc";
-      document.getElementById("liveAvgKgText").textContent = avgKg.toFixed(3) + " kg / pc";
-      document.getElementById("liveBillText").textContent = "₹" + bill.toLocaleString("en-IN");
+    // ---- ROLL LINES BUILDER (NOTEBOOK STYLE) ----
+    function getColorOptionsHtml(selectedVal = "") {
+      const opts = db.colors.map(c => `<option value="${c.name}" ${c.name === selectedVal ? "selected" : ""}>${c.name}</option>`).join("");
+      return `<option value="">Color</option>` + opts;
     }
 
-    function renderAll() {
-      let tPieces = 0, tWeight = 0, tBill = 0, tReceived = 0;
-      (db.summary || []).forEach(s => {
-        tPieces += s.pieces;
-        tWeight += s.weight;
-        tBill += s.bill;
-        tReceived += s.received;
+    function addRollLine() {
+      const container = document.getElementById("rollLinesContainer");
+      // Carry forward previous line's selected color automatically!
+      const existingColors = container.querySelectorAll(".roll-color");
+      const lastColor = existingColors.length > 0 ? existingColors[existingColors.length - 1].value : (db.colors[0]?.name || "");
+
+      const row = document.createElement("div");
+      row.className = "roll-row grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200";
+      row.innerHTML = `
+        <input type="number" step="any" min="0" placeholder="24.420" oninput="recalcLiveBox()"
+          class="roll-weight col-span-4 border border-slate-300 rounded-lg p-2.5 text-base font-semibold" />
+        <select class="roll-color col-span-4 border border-slate-300 rounded-lg p-2.5 bg-white text-base font-medium">
+          ${getColorOptionsHtml(lastColor)}
+        </select>
+        <input type="number" min="1" placeholder="60" oninput="recalcLiveBox()"
+          class="roll-pieces col-span-3 border border-slate-300 rounded-lg p-2.5 text-base font-bold text-indigo-700" />
+        <button type="button" onclick="removeRollLine(this)" class="col-span-1 text-slate-400 hover:text-rose-600 font-bold text-xl text-center">&times;</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function removeRollLine(btn) {
+      const container = document.getElementById("rollLinesContainer");
+      if (container.children.length <= 1) {
+        btn.parentElement.querySelector(".roll-weight").value = "";
+        btn.parentElement.querySelector(".roll-pieces").value = "";
+      } else {
+        btn.parentElement.remove();
+      }
+      recalcLiveBox();
+    }
+
+    function refreshAllLineColorDropdowns() {
+      document.querySelectorAll(".roll-color").forEach(sel => {
+        const cur = sel.value;
+        sel.innerHTML = getColorOptionsHtml(cur);
       });
+    }
 
+    function recalcLiveBox() {
+      let totalW = 0;
+      let totalP = 0;
+      document.querySelectorAll(".roll-row").forEach(row => {
+        totalW += Number(row.querySelector(".roll-weight").value) || 0;
+        totalP += Number(row.querySelector(".roll-pieces").value) || 0;
+      });
+      const rate = Number(document.getElementById("cRate").value) || 0;
+      const avgG = (totalW > 0 && totalP > 0) ? ((totalW * 1000) / totalP) : 0;
+      const bill = totalP * rate;
+
+      document.getElementById("liveTotalPieces").textContent = `${totalP} Total`;
+      document.getElementById("liveTotalWeight").textContent = `${totalW.toFixed(3)} kg`;
+      document.getElementById("liveAvg").textContent = `${avgG.toFixed(1)} gm/pc`;
+      document.getElementById("liveBill").textContent = `₹${bill.toLocaleString("en-IN")}`;
+    }
+
+    // ---- RENDER ALL ----
+    function renderAll() {
+      // Dropdowns
+      const ownerOpts = db.owners.map(o => `<option value="${o.name}">${o.name}${o.factory ? " (" + o.factory + ")" : ""}</option>`).join("");
+      const sizeOpts = db.sizes.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+      const designOpts = db.designs.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+
+      const keepSelect = (id, html, placeholder) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = `<option value="">${placeholder}</option>` + html;
+        if (prev) el.value = prev;
+      };
+
+      keepSelect("cOwner", ownerOpts, "-- Owner chunein --");
+      keepSelect("pOwner", ownerOpts, "-- Owner chunein --");
+      keepSelect("filterOwner", ownerOpts, "Sabhi Factory Owners");
+      keepSelect("cSize", sizeOpts, "-- Size chunein --");
+      keepSelect("filterSize", sizeOpts, "Sabhi Sizes");
+      keepSelect("cDesign", designOpts, "-- Optional --");
+      refreshAllLineColorDropdowns();
+
+      // Master Chips
+      document.getElementById("ownersChipList").innerHTML = db.owners.map(o => `
+        <span class="inline-flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl text-sm font-semibold">
+          ${o.name}${o.factory ? ` <span class="text-xs text-slate-400">(${o.factory})</span>` : ""}
+          <button onclick="deleteMasterItem('Owners', '${o.id}')" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>
+        </span>
+      `).join("") || `<p class="text-xs text-slate-400">Koi owner add nahi hai.</p>`;
+
+      document.getElementById("sizesChipList").innerHTML = db.sizes.map(s => `
+        <span class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
+          ${s.name}
+          <button onclick="deleteMasterItem('Sizes', '${s.id}')" class="text-indigo-400 hover:text-rose-600 font-bold">&times;</button>
+        </span>
+      `).join("") || `<p class="text-xs text-slate-400">Koi size add nahi hai.</p>`;
+
+      document.getElementById("colorsChipList").innerHTML = db.colors.map(c => `
+        <span class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
+          ${c.name}
+          <button onclick="deleteMasterItem('Colors', '${c.id}')" class="text-emerald-400 hover:text-rose-600 font-bold">&times;</button>
+        </span>
+      `).join("") || `<p class="text-xs text-slate-400">Koi color add nahi hai.</p>`;
+
+      document.getElementById("designsChipList").innerHTML = db.designs.map(d => `
+        <span class="inline-flex items-center gap-2 bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl text-sm font-semibold">
+          ${d.name}
+          <button onclick="deleteMasterItem('Designs', '${d.id}')" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>
+        </span>
+      `).join("") || `<p class="text-xs text-slate-400">Optional hai.</p>`;
+
+      // Dashboard Totals
+      let tPieces = 0, tWeight = 0, tBill = 0, tReceived = 0;
+      db.summary.forEach(s => {
+        tPieces += s.pieces; tWeight += s.weight; tBill += s.bill; tReceived += s.received;
+      });
       document.getElementById("dPieces").textContent = tPieces.toLocaleString("en-IN");
-      document.getElementById("dWeight").textContent = (Math.round(tWeight * 100) / 100) + " kg";
+      document.getElementById("dWeight").textContent = tWeight.toFixed(3) + " kg";
       document.getElementById("dBill").textContent = "₹" + tBill.toLocaleString("en-IN");
       document.getElementById("dReceived").textContent = "₹" + tReceived.toLocaleString("en-IN");
       document.getElementById("dBalance").textContent = "₹" + (tBill - tReceived).toLocaleString("en-IN");
 
-      // Summary Table
-      document.getElementById("ownerSummaryBody").innerHTML = (db.summary || []).map(s => `
+      document.getElementById("ownerSummaryBody").innerHTML = db.summary.map(s => `
         <tr>
-          <td class="p-3">
-            <div class="font-bold text-slate-900">${s.owner}</div>
-            ${s.factory ? `<div class="text-xs text-slate-400">${s.factory}</div>` : ""}
-          </td>
+          <td class="p-3 font-bold text-slate-900">${s.owner}</td>
           <td class="p-3 font-semibold">${s.pieces}</td>
-          <td class="p-3">${s.weight} kg</td>
-          <td class="p-3 text-indigo-700 font-medium">${s.avgGrams} gm/pc</td>
+          <td class="p-3">${s.weight.toFixed(3)} kg</td>
+          <td class="p-3 text-indigo-700 font-medium">${s.avgGrams} gm</td>
           <td class="p-3 font-semibold">₹${s.bill.toLocaleString("en-IN")}</td>
           <td class="p-3 text-emerald-700 font-semibold">₹${s.received.toLocaleString("en-IN")}</td>
           <td class="p-3 font-bold ${s.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">₹${s.balance.toLocaleString("en-IN")}</td>
           <td class="p-3">
-            <button onclick="quickReceive('${s.owner}', ${Math.max(0, s.balance)})" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg font-semibold">
-              + Paise
-            </button>
+            <button onclick="quickReceive('${s.owner}', ${Math.max(0, s.balance)})" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-semibold">+ Paise</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="8" class="p-5 text-center text-slate-400">Abhi koi record nahi hai. Pehle Factory Owner add karein.</td></tr>`;
+      `).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Abhi koi hisaab nahi hai</td></tr>`;
 
-      // Owner Dropdowns
-      const ownerOpts = (db.owners || []).map(o => `<option value="${o.name}">${o.name}${o.factory ? " (" + o.factory + ")" : ""}</option>`).join("");
-      const prevCO = document.getElementById("cOwner").value;
-      const prevPO = document.getElementById("pOwner").value;
-      const prevFO = document.getElementById("filterOwner").value;
-
-      document.getElementById("cOwner").innerHTML = `<option value="">-- Factory Owner chunein --</option>` + ownerOpts;
-      document.getElementById("pOwner").innerHTML = `<option value="">-- Factory Owner chunein --</option>` + ownerOpts;
-      document.getElementById("filterOwner").innerHTML = `<option value="">Sabhi Factory Owners</option>` + ownerOpts;
-
-      if (prevCO) document.getElementById("cOwner").value = prevCO;
-      if (prevPO) document.getElementById("pOwner").value = prevPO;
-      if (prevFO) document.getElementById("filterOwner").value = prevFO;
-
-      // Design Dropdown
-      const prevD = document.getElementById("cDesign").value;
-      const designOpts = (db.designs || []).map(d => `<option value="${d.name}">${d.name}</option>`).join("");
-      document.getElementById("cDesign").innerHTML =
-        `<option value="">${(db.designs || []).length ? "-- Design chunein --" : "Pehle Design add karein"}</option>` + designOpts;
-      if (prevD) document.getElementById("cDesign").value = prevD;
-
-      // Color Dropdown
-      const prevCol = document.getElementById("cColor").value;
-      const colorOpts = (db.colors || []).map(c => `<option value="${c.name}">${c.name}</option>`).join("");
-      document.getElementById("cColor").innerHTML =
-        `<option value="">${(db.colors || []).length ? "-- Color chunein --" : "Pehle Color add karein"}</option>` + colorOpts;
-      if (prevCol) document.getElementById("cColor").value = prevCol;
-
-      // Designs & Colors Chips
-      document.getElementById("designsChipList").innerHTML = (db.designs || []).map(d => `
-        <span class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
-          ${d.name}
-          <button onclick="removeDesign('${d.id}')" class="text-indigo-400 hover:text-rose-600 font-bold text-base leading-none">&times;</button>
-        </span>
-      `).join("") || `<p class="text-xs text-slate-400">Abhi koi design add nahi hai.</p>`;
-
-      document.getElementById("colorsChipList").innerHTML = (db.colors || []).map(c => `
-        <span class="inline-flex items-center gap-2 bg-slate-100 text-slate-800 border border-slate-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
-          ${c.name}
-          <button onclick="removeColor('${c.id}')" class="text-slate-400 hover:text-rose-600 font-bold text-base leading-none">&times;</button>
-        </span>
-      `).join("") || `<p class="text-xs text-slate-400">Abhi koi color add nahi hai.</p>`;
-
-      // Owners List
-      document.getElementById("ownersList").innerHTML = (db.owners || []).map(o => `
-        <li class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-xl border border-slate-100">
-          <div>
-            <p class="font-bold text-slate-900">${o.name}</p>
-            <p class="text-xs text-slate-500">${o.factory || "No factory name"} ${o.phone ? "• " + o.phone : ""}</p>
-          </div>
-          <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg font-semibold">Active</span>
-        </li>
-      `).join("") || `<li class="text-slate-400">Abhi koi owner add nahi hai.</li>`;
-
-      // Payments Table
-      document.getElementById("paymentsBody").innerHTML = (db.payments || []).map(p => `
+      // Payments
+      document.getElementById("paymentsBody").innerHTML = db.payments.map(p => `
         <tr>
           <td class="p-3 whitespace-nowrap">${p.date}</td>
           <td class="p-3 font-semibold">${p.owner}</td>
           <td class="p-3 font-bold text-emerald-700">₹${Number(p.amount).toLocaleString("en-IN")}</td>
-          <td class="p-3"><span class="text-xs bg-slate-100 px-2 py-1 rounded-md">${p.mode}</span></td>
+          <td class="p-3">${p.mode}</td>
           <td class="p-3 text-slate-500">${p.note || "-"}</td>
-          <td class="p-3">
-            <button onclick="removePayment('${p.id}')" class="text-xs text-rose-600 hover:underline">Delete</button>
-          </td>
+          <td class="p-3"><button onclick="removePayment('${p.id}')" class="text-xs text-rose-600 hover:underline">Delete</button></td>
         </tr>
-      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Abhi koi payment entry nahi hai</td></tr>`;
+      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Koi payment entry nahi hai</td></tr>`;
 
-      renderCuttings();
+      renderLots();
     }
 
-    function renderCuttings() {
+    function renderLots() {
       const fOwner = document.getElementById("filterOwner").value;
-      const q = document.getElementById("searchDesign").value.trim().toLowerCase();
+      const fSize = document.getElementById("filterSize").value;
+      let list = db.lots;
+      if (fOwner) list = list.filter(l => l.owner === fOwner);
+      if (fSize) list = list.filter(l => l.size === fSize);
 
-      let list = db.cuttings || [];
-      if (fOwner) list = list.filter(c => c.owner === fOwner);
-      if (q) list = list.filter(c => c.design.toLowerCase().includes(q) || c.color.toLowerCase().includes(q));
+      document.getElementById("lotsListContainer").innerHTML = list.map(l => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Copy Card Header -->
+          <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-amber-400">${l.date}</span>
+              <span>•</span>
+              <span class="font-bold">${l.owner}</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="bg-indigo-600 px-2.5 py-1 rounded-lg font-bold">${l.size} Size</span>
+              ${l.design ? `<span class="bg-slate-700 px-2.5 py-1 rounded-lg">${l.design}</span>` : ""}
+            </div>
+          </div>
 
-      document.getElementById("cuttingsBody").innerHTML = list.map(c => `
-        <tr>
-          <td class="p-3 whitespace-nowrap">${c.date}</td>
-          <td class="p-3 font-semibold">${c.owner}</td>
-          <td class="p-3">
-            <div class="font-bold text-slate-900">${c.design}</div>
-            <div class="text-xs text-slate-500">Color: ${c.color} ${c.note ? "• " + c.note : ""}</div>
-          </td>
-          <td class="p-3 font-medium">${c.weight} kg</td>
-          <td class="p-3 font-bold">${c.pieces} pcs</td>
-          <td class="p-3 text-indigo-700 font-semibold">${c.avgGrams} gm/pc</td>
-          <td class="p-3">
-            <div class="font-bold text-slate-900">₹${Number(c.total).toLocaleString("en-IN")}</div>
-            <div class="text-xs text-slate-400">@ ₹${c.rate}/pc</div>
-          </td>
-          <td class="p-3 space-x-2 whitespace-nowrap">
-            <button onclick="editCuttingRate('${c.id}')" class="text-xs text-indigo-600 font-semibold hover:underline">Edit Rate</button>
-            <button onclick="removeCutting('${c.id}')" class="text-xs text-rose-600 hover:underline">Delete</button>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Koi cutting entry nahi mili</td></tr>`;
+          <!-- Copy Lines -->
+          <div class="p-4 divide-y divide-slate-100 text-sm">
+            ${(l.rolls && l.rolls.length ? l.rolls : []).map(r => `
+              <div class="py-1.5 flex items-center justify-between font-mono">
+                <span class="text-slate-700 font-semibold">${Number(r.weight).toFixed(3)} kg</span>
+                <span class="font-sans font-bold text-slate-900">${r.color} = <span class="text-indigo-700">${r.pieces}</span></span>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Copy Total Footer -->
+          <div class="bg-slate-50 px-4 py-3 border-t flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-extrabold text-base text-slate-900">${l.totalPieces} Total</span>
+              <span class="text-slate-500">• ${Number(l.totalWeight).toFixed(3)} kg</span>
+              <span class="text-indigo-700 font-semibold">• Avg: ${l.avgGrams} gm/pc</span>
+              ${l.total > 0 ? `<span class="text-emerald-700 font-bold">• ₹${Number(l.total).toLocaleString("en-IN")} (@₹${l.rate})</span>` : ""}
+            </div>
+            <div class="space-x-3 text-xs">
+              <button onclick="editLotRate('${l.id}')" class="text-indigo-600 font-bold hover:underline">Edit Rate</button>
+              <button onclick="removeLot('${l.id}')" class="text-rose-600 font-semibold hover:underline">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="bg-white p-8 rounded-2xl text-center text-slate-400">Abhi koi copy entry save nahi hai.</div>`;
+    }
+
+    // ---- ACTIONS ----
+    async function quickAdd(type, targetSelectId) {
+      const labels = { Owners: "Factory Owner", Sizes: "Size (jaise 18/20/22/24)", Colors: "Color (jaise Red)", Designs: "Design" };
+      const val = prompt(`Naya ${labels[type]} likhein:`);
+      if (!val || !val.trim()) return;
+      const clean = val.trim();
+
+      const res = await apiPost({ action: "addMaster", password: sessionPassword, type, name: clean });
+      if (res.ok) {
+        db[type.toLowerCase()].push({ id: res.id, name: clean, factory: "", phone: "" });
+        saveCacheAndRender();
+        if (targetSelectId) document.getElementById(targetSelectId).value = clean;
+      } else alert(res.error);
+    }
+
+    async function addOwnerForm(e) {
+      e.preventDefault();
+      const name = document.getElementById("oName").value.trim();
+      const factory = document.getElementById("oFactory").value.trim();
+      if (!name) return;
+
+      const res = await apiPost({ action: "addMaster", password: sessionPassword, type: "Owners", name, factory });
+      if (res.ok) {
+        document.getElementById("oName").value = "";
+        document.getElementById("oFactory").value = "";
+        db.owners.push({ id: res.id, name, factory, phone: "" });
+        saveCacheAndRender();
+      } else alert(res.error);
+    }
+
+    async function addSimpleMaster(e, type, inputId) {
+      e.preventDefault();
+      const inp = document.getElementById(inputId);
+      const name = inp.value.trim();
+      if (!name) return;
+
+      const res = await apiPost({ action: "addMaster", password: sessionPassword, type, name });
+      if (res.ok) {
+        inp.value = "";
+        db[type.toLowerCase()].push({ id: res.id, name });
+        saveCacheAndRender();
+      } else alert(res.error);
+    }
+
+    async function deleteMasterItem(type, id) {
+      if (!confirm("Delete karein?")) return;
+      const key = type.toLowerCase();
+      db[key] = db[key].filter(x => x.id !== id);
+      saveCacheAndRender();
+      const res = await apiPost({ action: "deleteMaster", password: sessionPassword, type, id });
+      if (!res.ok) syncAllData();
+    }
+
+    async function submitLotEntry(e) {
+      e.preventDefault();
+      const msg = document.getElementById("entryMsg");
+      const btn = document.getElementById("saveLotBtn");
+      msg.classList.add("hidden");
+
+      const owner = document.getElementById("cOwner").value;
+      const date = document.getElementById("cDate").value;
+      const size = document.getElementById("cSize").value;
+      const design = document.getElementById("cDesign").value;
+      const rate = Number(document.getElementById("cRate").value) || 0;
+
+      const rolls = [];
+      document.querySelectorAll(".roll-row").forEach(row => {
+        const w = Number(row.querySelector(".roll-weight").value) || 0;
+        const c = row.querySelector(".roll-color").value;
+        const p = Number(row.querySelector(".roll-pieces").value) || 0;
+        if (p > 0 && c) rolls.push({ weight: w, color: c, pieces: p });
+      });
+
+      if (!owner || !size || rolls.length === 0) {
+        msg.textContent = "Owner, Size aur kam se kam 1 line me Color aur Pieces bharein.";
+        msg.className = "mb-4 p-3 rounded-xl text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true; btn.textContent = "Saving...";
+      const res = await apiPost({
+        action: "addLot",
+        password: sessionPassword,
+        owner, date, size, design, rate, rolls
+      });
+      btn.disabled = false; btn.textContent = "Copy Entry Save Karein";
+
+      if (res.ok) {
+        db.lots.unshift({
+          id: res.id, date, owner, size, design,
+          rolls, rollsText: res.rollsText,
+          totalWeight: res.totalWeight, totalPieces: res.totalPieces,
+          avgGrams: res.avgGrams, rate, total: res.total
+        });
+        saveCacheAndRender();
+
+        // Reset lines to 1 clean row
+        document.getElementById("rollLinesContainer").innerHTML = "";
+        addRollLine();
+        recalcLiveBox();
+
+        msg.textContent = `Saved! ${res.totalPieces} Total (${res.totalWeight.toFixed(3)} kg) • Avg: ${res.avgGrams} gm/pc`;
+        msg.className = "mb-4 p-3 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        msg.classList.remove("hidden");
+      } else {
+        msg.textContent = res.error || "Error aa gaya";
+        msg.className = "mb-4 p-3 rounded-xl text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    async function editLotRate(id) {
+      const lot = db.lots.find(l => l.id === id);
+      if (!lot) return;
+      const val = prompt(`${lot.date} (${lot.totalPieces} Total) ka Rate ₹/piece daalein:`, lot.rate);
+      if (val === null) return;
+      const newRate = Number(val);
+      if (isNaN(newRate) || newRate < 0) return alert("Sahi rate daalein.");
+
+      lot.rate = newRate;
+      lot.total = Math.round(lot.totalPieces * newRate * 100) / 100;
+      saveCacheAndRender();
+
+      const res = await apiPost({ action: "updateLotRate", password: sessionPassword, id, rate: newRate });
+      if (!res.ok) syncAllData();
+    }
+
+    async function removeLot(id) {
+      if (!confirm("Ye copy entry delete karein?")) return;
+      db.lots = db.lots.filter(l => l.id !== id);
+      saveCacheAndRender();
+      const res = await apiPost({ action: "deleteLot", password: sessionPassword, id });
+      if (!res.ok) syncAllData();
     }
 
     function quickReceive(owner, balance) {
       showTab("payments");
       document.getElementById("pOwner").value = owner;
       document.getElementById("pAmount").value = balance > 0 ? balance : "";
-    }
-
-    // ---- DESIGNS & COLORS ACTIONS ----
-    async function saveDesign(e) {
-      e.preventDefault();
-      const btn = document.getElementById("addDesignBtn");
-      const input = document.getElementById("newDesignInput");
-      const name = input.value.trim();
-      if (!name) return;
-
-      btn.disabled = true; btn.textContent = "...";
-      const res = await apiPost({ action: "addDesign", password: sessionPassword, name });
-      btn.disabled = false; btn.textContent = "Add";
-
-      if (res.ok) {
-        input.value = "";
-        db.designs.push({ id: res.id, name });
-        saveCacheAndRender();
-      } else alert(res.error);
-    }
-
-    async function quickAddDesign() {
-      const name = prompt("Naya Design ka naam daalein:");
-      if (!name || !name.trim()) return;
-      const clean = name.trim();
-      const res = await apiPost({ action: "addDesign", password: sessionPassword, name: clean });
-      if (res.ok) {
-        db.designs.push({ id: res.id, name: clean });
-        saveCacheAndRender();
-        document.getElementById("cDesign").value = clean;
-      } else alert(res.error);
-    }
-
-    async function removeDesign(id) {
-      if (!confirm("Ye design list se hatayein?")) return;
-      db.designs = db.designs.filter(d => d.id !== id);
-      saveCacheAndRender();
-      const res = await apiPost({ action: "deleteDesign", password: sessionPassword, id });
-      if (!res.ok) syncAllData();
-    }
-
-    async function saveColor(e) {
-      e.preventDefault();
-      const btn = document.getElementById("addColorBtn");
-      const input = document.getElementById("newColorInput");
-      const name = input.value.trim();
-      if (!name) return;
-
-      btn.disabled = true; btn.textContent = "...";
-      const res = await apiPost({ action: "addColor", password: sessionPassword, name });
-      btn.disabled = false; btn.textContent = "Add";
-
-      if (res.ok) {
-        input.value = "";
-        db.colors.push({ id: res.id, name });
-        saveCacheAndRender();
-      } else alert(res.error);
-    }
-
-    async function quickAddColor() {
-      const name = prompt("Naya Color ka naam daalein:");
-      if (!name || !name.trim()) return;
-      const clean = name.trim();
-      const res = await apiPost({ action: "addColor", password: sessionPassword, name: clean });
-      if (res.ok) {
-        db.colors.push({ id: res.id, name: clean });
-        saveCacheAndRender();
-        document.getElementById("cColor").value = clean;
-      } else alert(res.error);
-    }
-
-    async function removeColor(id) {
-      if (!confirm("Ye color list se hatayein?")) return;
-      db.colors = db.colors.filter(c => c.id !== id);
-      saveCacheAndRender();
-      const res = await apiPost({ action: "deleteColor", password: sessionPassword, id });
-      if (!res.ok) syncAllData();
-    }
-
-    // ---- OWNERS, CUTTINGS & PAYMENTS ----
-    async function saveOwner(e) {
-      e.preventDefault();
-      const btn = document.getElementById("oSubmitBtn");
-      const name = document.getElementById("oName").value.trim();
-      const factory = document.getElementById("oFactory").value.trim();
-      const phone = document.getElementById("oPhone").value.trim();
-
-      btn.disabled = true; btn.textContent = "Adding...";
-      const res = await apiPost({ action: "addOwner", password: sessionPassword, name, factory, phone });
-      btn.disabled = false; btn.textContent = "Add Factory Owner";
-
-      if (res.ok) {
-        document.getElementById("oName").value = "";
-        document.getElementById("oFactory").value = "";
-        document.getElementById("oPhone").value = "";
-        db.owners.push({ id: res.id, name, factory, phone });
-        saveCacheAndRender();
-      } else alert(res.error);
-    }
-
-    async function saveCuttingEntry(e) {
-      e.preventDefault();
-      const btn = document.getElementById("cSubmitBtn");
-      const msg = document.getElementById("cutMsg");
-      msg.classList.add("hidden");
-
-      const owner = document.getElementById("cOwner").value;
-      const date = document.getElementById("cDate").value;
-      const design = document.getElementById("cDesign").value;
-      const color = document.getElementById("cColor").value;
-      const weight = Number(document.getElementById("cWeight").value) || 0;
-      const pieces = Number(document.getElementById("cPieces").value) || 0;
-      const rate = Number(document.getElementById("cRate").value) || 0;
-      const customAvg = document.getElementById("cCustomAvg").value;
-      const note = document.getElementById("cNote").value.trim();
-
-      btn.disabled = true; btn.textContent = "Saving...";
-      const res = await apiPost({
-        action: "addCutting",
-        password: sessionPassword,
-        owner, date, design, color, weight, pieces, rate,
-        avgGrams: customAvg,
-        note
-      });
-      btn.disabled = false; btn.textContent = "Cutting Entry Save Karein";
-
-      if (res.ok) {
-        db.cuttings.unshift({
-          id: res.id, date, owner, design, color, weight, pieces,
-          avgGrams: res.avgGrams, rate, total: res.total, note
-        });
-        saveCacheAndRender();
-
-        document.getElementById("cWeight").value = "";
-        document.getElementById("cPieces").value = "";
-        document.getElementById("cCustomAvg").value = "";
-        document.getElementById("cNote").value = "";
-        calcLiveAverage();
-
-        msg.textContent = `Saved! ${design} (${color}) - ${pieces} pcs | Avg: ${res.avgGrams} gm/pc`;
-        msg.className = "mb-4 p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
-        msg.classList.remove("hidden");
-      } else {
-        msg.textContent = res.error || "Error aa gaya";
-        msg.className = "mb-4 p-3 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200";
-        msg.classList.remove("hidden");
-      }
-    }
-
-    async function editCuttingRate(id) {
-      const item = db.cuttings.find(c => c.id === id);
-      if (!item) return;
-      const newRateStr = prompt(`${item.design} (${item.pieces} pcs) ka naya Cutting Rate (₹ / piece) daalein:`, item.rate);
-      if (newRateStr === null) return;
-      const newRate = Number(newRateStr);
-      if (isNaN(newRate) || newRate < 0) return alert("Sahi rate daalein.");
-
-      item.rate = newRate;
-      item.total = Math.round(item.pieces * newRate * 100) / 100;
-      saveCacheAndRender();
-
-      const res = await apiPost({
-        action: "updateCutting",
-        password: sessionPassword,
-        id,
-        weight: item.weight,
-        pieces: item.pieces,
-        rate: newRate
-      });
-      if (!res.ok) { alert(res.error); syncAllData(); }
-    }
-
-    async function removeCutting(id) {
-      if (!confirm("Ye cutting entry delete karein?")) return;
-      db.cuttings = db.cuttings.filter(c => c.id !== id);
-      saveCacheAndRender();
-      const res = await apiPost({ action: "deleteCutting", password: sessionPassword, id });
-      if (!res.ok) syncAllData();
     }
 
     async function savePaymentEntry(e) {
@@ -821,9 +792,9 @@
       const mode = document.getElementById("pMode").value;
       const note = document.getElementById("pNote").value.trim();
 
-      btn.disabled = true; btn.textContent = "Saving...";
+      btn.disabled = true; btn.textContent = "...";
       const res = await apiPost({ action: "addPayment", password: sessionPassword, owner, amount, date, mode, note });
-      btn.disabled = false; btn.textContent = "Save Payment";
+      btn.disabled = false; btn.textContent = "Save";
 
       if (res.ok) {
         document.getElementById("pAmount").value = "";
@@ -834,7 +805,7 @@
     }
 
     async function removePayment(id) {
-      if (!confirm("Ye payment record delete karein?")) return;
+      if (!confirm("Payment delete karein?")) return;
       db.payments = db.payments.filter(p => p.id !== id);
       saveCacheAndRender();
       const res = await apiPost({ action: "deletePayment", password: sessionPassword, id });
