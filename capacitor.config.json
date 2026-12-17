@@ -1,6 +1,8 @@
 {
-  "appId": "com.cuttingcopy.pro",
+  "appId": "com.cuttingcopypro.app",
   "appName": "Cutting Copy Pro",
-  "webDir": ".",
-  "server": { "iosScheme": "https" }
+  "webDir": "www",
+  "ios": {
+    "contentInset": "automatic"
+  }
 }
